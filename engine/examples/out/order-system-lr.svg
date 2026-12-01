@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="955" height="395" viewBox="0 0 955 395" role="img">
+<title>Order System</title>
+<defs>
+<marker id="m-triangle-hollow-33415c" viewBox="0 0 14 12" refX="12" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 Z" fill="#ffffff" stroke="#33415c" stroke-width="1.5" stroke-dasharray="none"/></marker>
+<marker id="m-arrow-open-33415c" viewBox="0 0 14 12" refX="12" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11" fill="none" stroke="#33415c" stroke-width="1.5" stroke-dasharray="none"/></marker>
+<marker id="m-diamond-filled-33415c" viewBox="0 0 14 12" refX="12" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,6 L6,0 L12,6 L6,12 Z" fill="#33415c" stroke="#33415c" stroke-width="1.5" stroke-dasharray="none"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g id="edge:Premium-&gt;Customer" data-role="edge" data-source-id="Premium-&gt;Customer" role="group" aria-label="inheritance from Premium to Customer">
+  <path d="M292,82 L203,82" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-triangle-hollow-33415c)" data-source-id="Premium-&gt;Customer"/>
+</g>
+<g id="edge:Customer-&gt;Order" data-role="edge" data-source-id="Customer-&gt;Order" role="group" aria-label="association from Customer to Order">
+  <path d="M203,117.33 L250,117.33 L250,174 L529,174" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="Customer-&gt;Order"/>
+  <text x="366" y="193.25" fill="#33415c" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Customer-&gt;Order">places</text>
+  <text x="214.5" y="135.83" fill="#33415c" font-size="11" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Customer-&gt;Order">1</text>
+  <text x="517.5" y="192.5" fill="#33415c" font-size="11" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Customer-&gt;Order">*</text>
+</g>
+<g id="edge:Order-&gt;OrderLine" data-role="edge" data-source-id="Order-&gt;OrderLine" role="group" aria-label="composition from Order to OrderLine">
+  <path d="M659,191.67 L785,191.67" fill="none" stroke="#33415c" stroke-width="1.5" marker-start="url(#m-diamond-filled-33415c)" data-source-id="Order-&gt;OrderLine"/>
+  <text x="670.5" y="210.17" fill="#33415c" font-size="11" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Order-&gt;OrderLine">1</text>
+  <text x="764.5" y="210.17" fill="#33415c" font-size="11" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Order-&gt;OrderLine">1..*</text>
+</g>
+<g id="edge:Order-&gt;Payable" data-role="edge" data-source-id="Order-&gt;Payable" role="group" aria-label="realization from Order to Payable">
+  <path d="M529,209.33 L468,209.33 L468,302 L440,302" fill="none" stroke="#33415c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#m-triangle-hollow-33415c)" data-source-id="Order-&gt;Payable"/>
+</g>
+<g id="class:Customer" data-role="class" data-source-id="Customer" role="group" aria-label="Class Customer">
+  <rect x="40" y="46.67" width="163" height="106" rx="6" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Customer"/>
+  <text x="121.5" y="64.27" fill="#1b2a4a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="bold" text-anchor="middle" data-source-id="Customer">Customer</text>
+  <path d="M40,74.67 L203,74.67" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="Customer"/>
+  <text x="52" y="96.51" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="Customer.id: UUID">id: UUID</text>
+  <text x="52" y="118.51" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="Customer.name: String">name: String</text>
+  <path d="M40,124.67 L203,124.67" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="Customer"/>
+  <text x="52" y="146.51" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="Customer.placeOrder(): Order">placeOrder(): Order</text>
+</g>
+<g id="class:Premium" data-role="class" data-source-id="Premium" role="group" aria-label="Class Premium">
+  <rect x="292" y="40" width="148" height="84" rx="6" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Premium"/>
+  <text x="366" y="57.6" fill="#1b2a4a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="bold" text-anchor="middle" data-source-id="Premium">Premium</text>
+  <path d="M292,68 L440,68" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="Premium"/>
+  <text x="304" y="89.84" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="Premium.discount: Percent">discount: Percent</text>
+  <path d="M292,96 L440,96" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="Premium"/>
+</g>
+<g id="class:Order" data-role="class" data-source-id="Order" role="group" aria-label="Class Order">
+  <rect x="529" y="138.67" width="130" height="106" rx="6" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Order"/>
+  <text x="594" y="156.27" fill="#1b2a4a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="bold" text-anchor="middle" data-source-id="Order">Order</text>
+  <path d="M529,166.67 L659,166.67" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="Order"/>
+  <text x="541" y="188.51" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="Order.id: UUID">id: UUID</text>
+  <text x="541" y="210.51" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="Order.total: Money">total: Money</text>
+  <path d="M529,216.67 L659,216.67" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="Order"/>
+  <text x="541" y="238.51" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="Order.cancel(): void">cancel(): void</text>
+</g>
+<g id="class:OrderLine" data-role="class" data-source-id="OrderLine" role="group" aria-label="Class OrderLine">
+  <rect x="785" y="149.67" width="130" height="84" rx="6" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="OrderLine"/>
+  <text x="850" y="167.27" fill="#1b2a4a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="bold" text-anchor="middle" data-source-id="OrderLine">OrderLine</text>
+  <path d="M785,177.67 L915,177.67" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="OrderLine"/>
+  <text x="797" y="199.51" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="OrderLine.qty: int">qty: int</text>
+  <path d="M785,205.67 L915,205.67" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="OrderLine"/>
+</g>
+<g id="class:Payable" data-role="class" data-source-id="Payable" role="group" aria-label="Class Payable">
+  <rect x="310" y="249" width="130" height="106" rx="6" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Payable"/>
+  <text x="375" y="266.6" fill="#4a5d85" font-size="11" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="Payable">«interface»</text>
+  <text x="375" y="288.6" fill="#1b2a4a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="bold" text-anchor="middle" data-source-id="Payable">Payable</text>
+  <path d="M310,299 L440,299" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="Payable"/>
+  <path d="M310,327 L440,327" fill="none" stroke="#4f8cff" stroke-width="1" data-source-id="Payable"/>
+  <text x="322" y="348.84" fill="#1b2a4a" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="start" data-source-id="Payable.pay(): Receipt">pay(): Receipt</text>
+</g>
+</svg>

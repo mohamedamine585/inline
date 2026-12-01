@@ -1,0 +1,7 @@
+{
+  "name": "@inline/diagram-class",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": { "@inline/core": "*", "@inline/parser": "*" }
+}

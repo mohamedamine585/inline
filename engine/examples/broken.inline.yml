@@ -1,0 +1,14 @@
+meta:
+  inline: 1
+  type: class
+
+model:
+  Customer:
+    colour: red
+    members:
+      - id UUID
+      - name: String
+  Order:
+  relations:
+    - Customer ==> Order
+    - Order -> Ghost

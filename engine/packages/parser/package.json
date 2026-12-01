@@ -1,0 +1,8 @@
+{
+  "name": "@inline/parser",
+  "version": "0.0.1",
+  "type": "module",
+  "private": "true",
+  "exports": "./src/index.ts",
+  "dependencies": { "@inline/core": "*", "yaml": "^2.6.0" }
+}

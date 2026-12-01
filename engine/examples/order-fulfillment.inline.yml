@@ -1,0 +1,28 @@
+meta:
+  inline: 1
+  type: activity
+  title: Order Fulfillment
+
+model:
+  nodes:
+    - start
+    - action: Receive Order
+    - action: Check Inventory
+    - decision: In Stock?
+    - action: Process Payment
+    - action: Reorder Stock
+    - action: Ship Order
+    - end
+
+  edges:
+    - start --> Receive Order
+    - Receive Order --> Check Inventory
+    - Check Inventory --> In Stock?
+    - In Stock? -->[yes] Process Payment
+    - In Stock? -->[no] Reorder Stock
+    - Reorder Stock --> Check Inventory
+    - Process Payment --> Ship Order
+    - Ship Order --> end
+
+layout:
+  direction: TB

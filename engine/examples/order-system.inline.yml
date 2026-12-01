@@ -1,0 +1,37 @@
+meta:
+  inline: 1
+  type: class
+  title: Order System
+
+model:
+  Customer:
+    tags: [entity]
+    members:
+      - id: UUID
+      - name: String
+      - placeOrder(): Order
+  Premium:
+    members:
+      - discount: Percent
+  Order:
+    tags: [entity]
+    members:
+      - id: UUID
+      - total: Money
+      - cancel(): void
+  OrderLine:
+    members:
+      - qty: int
+  Payable:
+    stereotype: interface
+    members:
+      - pay(): Receipt
+
+  relations:
+    - Premium --|> Customer
+    - Customer 1 -> * Order : places
+    - Order 1 *-- 1..* OrderLine
+    - Order ..|> Payable
+
+layout:
+  direction: TB

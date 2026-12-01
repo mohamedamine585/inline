@@ -1,0 +1,41 @@
+{
+  "name": "inline-diagrams",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+  ".": {
+    "import":  { "types": "./dist/index.d.ts",  "default": "./dist/index.js" },
+    "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+  }
+  },
+  "bin": {
+    "inline": "./dist/cli.js"
+  },
+  "dependencies": {
+    "elkjs": "^0.9.3",
+    "inline-diagrams": "file:inline-diagrams-0.1.0.tgz",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@inline/core": "*",
+    "@inline/diagram-activity": "*",
+    "@inline/diagram-class": "*",
+    "@inline/engine": "*",
+    "@inline/layout": "*",
+    "@inline/parser": "*",
+    "@inline/renderer-svg": "*",
+    "tsup": "^8.3.0"
+  },
+  "scripts": {
+    "build": "tsup"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

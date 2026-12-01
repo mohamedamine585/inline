@@ -1,0 +1,742 @@
+{
+  "version": 1,
+  "width": 560,
+  "height": 784,
+  "background": "#ffffff",
+  "title": "Order System",
+  "root": [
+    {
+      "kind": "group",
+      "id": "edge:Premium->Customer",
+      "sourceId": "Premium->Customer",
+      "role": "edge",
+      "label": "inheritance from Premium to Customer",
+      "children": [
+        {
+          "kind": "path",
+          "id": "edge:Premium->Customer:line",
+          "sourceId": "Premium->Customer",
+          "points": [
+            {
+              "x": 126.5,
+              "y": 239
+            },
+            {
+              "x": 126.5,
+              "y": 146
+            }
+          ],
+          "markerEnd": "triangle-hollow",
+          "style": {
+            "stroke": "#64748b",
+            "strokeWidth": 1.6,
+            "fill": "none"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "id": "edge:Customer->Order",
+      "sourceId": "Customer->Order",
+      "role": "edge",
+      "label": "association from Customer to Order",
+      "children": [
+        {
+          "kind": "path",
+          "id": "edge:Customer->Order:line",
+          "sourceId": "Customer->Order",
+          "points": [
+            {
+              "x": 189.5,
+              "y": 146
+            },
+            {
+              "x": 189.5,
+              "y": 197
+            },
+            {
+              "x": 319,
+              "y": 197
+            },
+            {
+              "x": 319,
+              "y": 438
+            }
+          ],
+          "markerEnd": "arrow-open",
+          "style": {
+            "stroke": "#64748b",
+            "strokeWidth": 1.6,
+            "fill": "none"
+          }
+        },
+        {
+          "kind": "text",
+          "id": "edge:Customer->Order:label",
+          "sourceId": "Customer->Order",
+          "x": 289,
+          "y": 297,
+          "text": "places",
+          "style": {
+            "fontSize": 13,
+            "fill": "#475569",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "text",
+          "id": "edge:Customer->Order:from",
+          "sourceId": "Customer->Order",
+          "x": 202,
+          "y": 164.25,
+          "text": "1",
+          "style": {
+            "fontSize": 12,
+            "fill": "#64748b",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "text",
+          "id": "edge:Customer->Order:to",
+          "sourceId": "Customer->Order",
+          "x": 331.5,
+          "y": 429.25,
+          "text": "*",
+          "style": {
+            "fontSize": 12,
+            "fill": "#64748b",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "id": "edge:Order->OrderLine",
+      "sourceId": "Order->OrderLine",
+      "role": "edge",
+      "label": "composition from Order to OrderLine",
+      "children": [
+        {
+          "kind": "path",
+          "id": "edge:Order->OrderLine:line",
+          "sourceId": "Order->OrderLine",
+          "points": [
+            {
+              "x": 344,
+              "y": 544
+            },
+            {
+              "x": 344,
+              "y": 660
+            }
+          ],
+          "markerStart": "diamond-filled",
+          "style": {
+            "stroke": "#64748b",
+            "strokeWidth": 1.6,
+            "fill": "none"
+          }
+        },
+        {
+          "kind": "text",
+          "id": "edge:Order->OrderLine:from",
+          "sourceId": "Order->OrderLine",
+          "x": 356.5,
+          "y": 562.25,
+          "text": "1",
+          "style": {
+            "fontSize": 12,
+            "fill": "#64748b",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "text",
+          "id": "edge:Order->OrderLine:to",
+          "sourceId": "Order->OrderLine",
+          "x": 366.5,
+          "y": 651.25,
+          "text": "1..*",
+          "style": {
+            "fontSize": 12,
+            "fill": "#64748b",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "id": "edge:Order->Payable",
+      "sourceId": "Order->Payable",
+      "role": "edge",
+      "label": "realization from Order to Payable",
+      "children": [
+        {
+          "kind": "path",
+          "id": "edge:Order->Payable:line",
+          "sourceId": "Order->Payable",
+          "points": [
+            {
+              "x": 369,
+              "y": 438
+            },
+            {
+              "x": 369,
+              "y": 373
+            },
+            {
+              "x": 445,
+              "y": 373
+            },
+            {
+              "x": 445,
+              "y": 345
+            }
+          ],
+          "markerEnd": "triangle-hollow",
+          "style": {
+            "stroke": "#64748b",
+            "strokeWidth": 1.6,
+            "fill": "none",
+            "dash": "6 4"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "id": "class:Customer",
+      "sourceId": "Customer",
+      "role": "class",
+      "label": "Class Customer",
+      "children": [
+        {
+          "kind": "rect",
+          "id": "class:Customer:box",
+          "sourceId": "Customer",
+          "x": 63.5,
+          "y": 40,
+          "width": 189,
+          "height": 106,
+          "style": {
+            "fill": "#f7f9fc",
+            "stroke": "#9cacc1",
+            "strokeWidth": 1.5,
+            "radius": 9
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Customer:name",
+          "sourceId": "Customer",
+          "x": 158,
+          "y": 57.6,
+          "text": "Customer",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "fill": "#26364a",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:Customer:div:attr",
+          "sourceId": "Customer",
+          "points": [
+            {
+              "x": 63.5,
+              "y": 68
+            },
+            {
+              "x": 252.5,
+              "y": 68
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Customer:attr:0",
+          "sourceId": "Customer.+ id: UUID",
+          "x": 75.5,
+          "y": 89.84,
+          "text": "+ id: UUID",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Customer:attr:1",
+          "sourceId": "Customer.+ name: String",
+          "x": 75.5,
+          "y": 111.84,
+          "text": "+ name: String",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:Customer:div:meth",
+          "sourceId": "Customer",
+          "points": [
+            {
+              "x": 63.5,
+              "y": 118
+            },
+            {
+              "x": 252.5,
+              "y": 118
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Customer:meth:0",
+          "sourceId": "Customer.+ placeOrder(): Order",
+          "x": 75.5,
+          "y": 139.84,
+          "text": "+ placeOrder(): Order",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "id": "class:Premium",
+      "sourceId": "Premium",
+      "role": "class",
+      "label": "Class Premium",
+      "children": [
+        {
+          "kind": "rect",
+          "id": "class:Premium:box",
+          "sourceId": "Premium",
+          "x": 40,
+          "y": 239,
+          "width": 173,
+          "height": 84,
+          "style": {
+            "fill": "#f7f9fc",
+            "stroke": "#9cacc1",
+            "strokeWidth": 1.5,
+            "radius": 9
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Premium:name",
+          "sourceId": "Premium",
+          "x": 126.5,
+          "y": 256.6,
+          "text": "Premium",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "fill": "#26364a",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:Premium:div:attr",
+          "sourceId": "Premium",
+          "points": [
+            {
+              "x": 40,
+              "y": 267
+            },
+            {
+              "x": 213,
+              "y": 267
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Premium:attr:0",
+          "sourceId": "Premium.+ discount: Percent",
+          "x": 52,
+          "y": 288.84,
+          "text": "+ discount: Percent",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:Premium:div:meth",
+          "sourceId": "Premium",
+          "points": [
+            {
+              "x": 40,
+              "y": 295
+            },
+            {
+              "x": 213,
+              "y": 295
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "id": "class:Order",
+      "sourceId": "Order",
+      "role": "class",
+      "label": "Class Order",
+      "children": [
+        {
+          "kind": "rect",
+          "id": "class:Order:box",
+          "sourceId": "Order",
+          "x": 269,
+          "y": 438,
+          "width": 150,
+          "height": 106,
+          "style": {
+            "fill": "#f7f9fc",
+            "stroke": "#9cacc1",
+            "strokeWidth": 1.5,
+            "radius": 9
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Order:name",
+          "sourceId": "Order",
+          "x": 344,
+          "y": 455.6,
+          "text": "Order",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "fill": "#26364a",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:Order:div:attr",
+          "sourceId": "Order",
+          "points": [
+            {
+              "x": 269,
+              "y": 466
+            },
+            {
+              "x": 419,
+              "y": 466
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Order:attr:0",
+          "sourceId": "Order.+ id: UUID",
+          "x": 281,
+          "y": 487.84,
+          "text": "+ id: UUID",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Order:attr:1",
+          "sourceId": "Order.+ total: Money",
+          "x": 281,
+          "y": 509.84,
+          "text": "+ total: Money",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:Order:div:meth",
+          "sourceId": "Order",
+          "points": [
+            {
+              "x": 269,
+              "y": 516
+            },
+            {
+              "x": 419,
+              "y": 516
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Order:meth:0",
+          "sourceId": "Order.+ cancel(): void",
+          "x": 281,
+          "y": 537.84,
+          "text": "+ cancel(): void",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "id": "class:OrderLine",
+      "sourceId": "OrderLine",
+      "role": "class",
+      "label": "Class OrderLine",
+      "children": [
+        {
+          "kind": "rect",
+          "id": "class:OrderLine:box",
+          "sourceId": "OrderLine",
+          "x": 279,
+          "y": 660,
+          "width": 130,
+          "height": 84,
+          "style": {
+            "fill": "#f7f9fc",
+            "stroke": "#9cacc1",
+            "strokeWidth": 1.5,
+            "radius": 9
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:OrderLine:name",
+          "sourceId": "OrderLine",
+          "x": 344,
+          "y": 677.6,
+          "text": "OrderLine",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "fill": "#26364a",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:OrderLine:div:attr",
+          "sourceId": "OrderLine",
+          "points": [
+            {
+              "x": 279,
+              "y": 688
+            },
+            {
+              "x": 409,
+              "y": 688
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:OrderLine:attr:0",
+          "sourceId": "OrderLine.+ qty: int",
+          "x": 291,
+          "y": 709.84,
+          "text": "+ qty: int",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:OrderLine:div:meth",
+          "sourceId": "OrderLine",
+          "points": [
+            {
+              "x": 279,
+              "y": 716
+            },
+            {
+              "x": 409,
+              "y": 716
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "id": "class:Payable",
+      "sourceId": "Payable",
+      "role": "class",
+      "label": "Class Payable",
+      "children": [
+        {
+          "kind": "rect",
+          "id": "class:Payable:box",
+          "sourceId": "Payable",
+          "x": 370,
+          "y": 239,
+          "width": 150,
+          "height": 106,
+          "style": {
+            "fill": "#f7f9fc",
+            "stroke": "#9cacc1",
+            "strokeWidth": 1.5,
+            "radius": 9
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Payable:stereo",
+          "sourceId": "Payable",
+          "x": 445,
+          "y": 256.6,
+          "text": "«interface»",
+          "style": {
+            "fontSize": 12,
+            "fontStyle": "italic",
+            "fill": "#718096",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Payable:name",
+          "sourceId": "Payable",
+          "x": 445,
+          "y": 278.6,
+          "text": "Payable",
+          "style": {
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "fill": "#26364a",
+            "textAnchor": "middle",
+            "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:Payable:div:attr",
+          "sourceId": "Payable",
+          "points": [
+            {
+              "x": 370,
+              "y": 289
+            },
+            {
+              "x": 520,
+              "y": 289
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "kind": "path",
+          "id": "class:Payable:div:meth",
+          "sourceId": "Payable",
+          "points": [
+            {
+              "x": 370,
+              "y": 317
+            },
+            {
+              "x": 520,
+              "y": 317
+            }
+          ],
+          "style": {
+            "stroke": "#dbe3ee",
+            "strokeWidth": 1
+          }
+        },
+        {
+          "kind": "text",
+          "id": "class:Payable:meth:0",
+          "sourceId": "Payable.+ pay(): Receipt",
+          "x": 382,
+          "y": 338.84,
+          "text": "+ pay(): Receipt",
+          "style": {
+            "fontSize": 14,
+            "fill": "#334155",
+            "textAnchor": "start",
+            "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="399" height="790" viewBox="0 0 399 790" role="img">
+<title>Order Fulfillment</title>
+<defs>
+<marker id="m-arrow-open-33415c" viewBox="0 0 14 12" refX="12" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11" fill="none" stroke="#33415c" stroke-width="1.5" stroke-dasharray="none"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g id="edge:start-&gt;Receive Order" data-role="edge" data-source-id="start-&gt;Receive Order" role="group" aria-label="start → Receive Order">
+  <path d="M159,64 L159,134" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="start-&gt;Receive Order"/>
+</g>
+<g id="edge:Receive Order-&gt;Check Inventory" data-role="edge" data-source-id="Receive Order-&gt;Check Inventory" role="group" aria-label="Receive Order → Check Inventory">
+  <path d="M159,174 L159,244" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="Receive Order-&gt;Check Inventory"/>
+</g>
+<g id="edge:Check Inventory-&gt;In Stock?" data-role="edge" data-source-id="Check Inventory-&gt;In Stock?" role="group" aria-label="Check Inventory → In Stock?">
+  <path d="M135.33,284 L135.33,354" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="Check Inventory-&gt;In Stock?"/>
+</g>
+<g id="edge:In Stock?-&gt;Process Payment" data-role="edge" data-source-id="In Stock?-&gt;Process Payment" role="group" aria-label="In Stock? → Process Payment">
+  <path d="M111,410 L111,502" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="In Stock?-&gt;Process Payment"/>
+  <text x="135.5" y="427.5" fill="#6b7280" font-size="11" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="In Stock?-&gt;Process Payment">[yes]</text>
+</g>
+<g id="edge:In Stock?-&gt;Reorder Stock" data-role="edge" data-source-id="In Stock?-&gt;Reorder Stock" role="group" aria-label="In Stock? → Reorder Stock">
+  <path d="M159.67,410 L159.67,460 L274.33,460 L274.33,502" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="In Stock?-&gt;Reorder Stock"/>
+  <text x="181.17" y="427.5" fill="#6b7280" font-size="11" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="In Stock?-&gt;Reorder Stock">[no]</text>
+</g>
+<g id="edge:Reorder Stock-&gt;Check Inventory" data-role="edge" data-source-id="Reorder Stock-&gt;Check Inventory" role="group" aria-label="Reorder Stock → Check Inventory">
+  <path d="M316.67,502 L316.67,312 L182.67,312 L182.67,284" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="Reorder Stock-&gt;Check Inventory"/>
+</g>
+<g id="edge:Process Payment-&gt;Ship Order" data-role="edge" data-source-id="Process Payment-&gt;Ship Order" role="group" aria-label="Process Payment → Ship Order">
+  <path d="M111,542 L111,612" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="Process Payment-&gt;Ship Order"/>
+</g>
+<g id="edge:Ship Order-&gt;end" data-role="edge" data-source-id="Ship Order-&gt;end" role="group" aria-label="Ship Order → end">
+  <path d="M111,652 L111,722" fill="none" stroke="#33415c" stroke-width="1.5" marker-end="url(#m-arrow-open-33415c)" data-source-id="Ship Order-&gt;end"/>
+</g>
+<g id="activity:start" data-role="start" data-source-id="start" role="group" aria-label="Start">
+  <rect x="147" y="40" width="24" height="24" rx="12" fill="#1b2a4a" data-source-id="start"/>
+</g>
+<g id="activity:Receive Order" data-role="action" data-source-id="Receive Order" role="group" aria-label="Receive Order">
+  <rect x="95.5" y="134" width="127" height="40" rx="8" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Receive Order"/>
+  <text x="159" y="158.55" fill="#1b2a4a" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Receive Order">Receive Order</text>
+</g>
+<g id="activity:Check Inventory" data-role="action" data-source-id="Check Inventory" role="group" aria-label="Check Inventory">
+  <rect x="88" y="244" width="142" height="40" rx="8" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Check Inventory"/>
+  <text x="159" y="268.55" fill="#1b2a4a" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Check Inventory">Check Inventory</text>
+</g>
+<g id="activity:In Stock?" data-role="decision" data-source-id="In Stock?" role="group" aria-label="Decision: In Stock?">
+  <path d="M135.33,354 L208.33,382 L135.33,410 L62.33,382 L135.33,354" fill="#fef9c3" stroke="#d97706" stroke-width="1.5" data-source-id="In Stock?"/>
+  <text x="135.33" y="386.2" fill="#1b2a4a" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="In Stock?">In Stock?</text>
+</g>
+<g id="activity:Process Payment" data-role="action" data-source-id="Process Payment" role="group" aria-label="Process Payment">
+  <rect x="40" y="502" width="142" height="40" rx="8" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Process Payment"/>
+  <text x="111" y="526.55" fill="#1b2a4a" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Process Payment">Process Payment</text>
+</g>
+<g id="activity:Reorder Stock" data-role="action" data-source-id="Reorder Stock" role="group" aria-label="Reorder Stock">
+  <rect x="232" y="502" width="127" height="40" rx="8" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Reorder Stock"/>
+  <text x="295.5" y="526.55" fill="#1b2a4a" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Reorder Stock">Reorder Stock</text>
+</g>
+<g id="activity:Ship Order" data-role="action" data-source-id="Ship Order" role="group" aria-label="Ship Order">
+  <rect x="51" y="612" width="120" height="40" rx="8" fill="#e8f0ff" stroke="#4f8cff" stroke-width="1.5" data-source-id="Ship Order"/>
+  <text x="111" y="636.55" fill="#1b2a4a" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Ship Order">Ship Order</text>
+</g>
+<g id="activity:end" data-role="end" data-source-id="end" role="group" aria-label="End">
+  <rect x="97" y="722" width="28" height="28" rx="14" fill="none" stroke="#1b2a4a" stroke-width="2.5" data-source-id="end"/>
+  <rect x="103" y="728" width="16" height="16" rx="8" fill="#1b2a4a" data-source-id="end"/>
+</g>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "name": "@inline/engine",
+  "private": "true",
+  "version": "0.0.1",
+  "private": "true",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@inline/core": "*",
+    "@inline/parser": "*",
+    "@inline/layout": "*",
+    "@inline/diagram-class": "*",
+    "@inline/diagram-activity": "*",
+    "@inline/renderer-svg": "*"
+  }
+}

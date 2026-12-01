@@ -1,0 +1,309 @@
+<div class="workspace">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Inline home" (click)="$event.preventDefault(); startNew()">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none">
+          <path d="M7 7h14v14H7z" stroke="currentColor" stroke-width="1.7" />
+          <path d="M3.5 10.5V3.5h7M17.5 24.5h7v-7" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="14" cy="14" r="2" fill="currentColor" />
+        </svg>
+      </span>
+      <span>inline</span>
+      <span class="brand-version">studio</span>
+    </a>
+
+    <button class="new-button" type="button" (click)="startNew()">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </svg>
+      New diagram
+      <span class="shortcut">⌘ K</span>
+    </button>
+
+    <div class="sidebar-label">WORKSPACE</div>
+    <button class="nav-item active" type="button" (click)="startNew()">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+        <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+        <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+        <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+      Diagram studio
+    </button>
+
+    <div class="sidebar-label recent-label">QUICK STARTS</div>
+    <button class="recent-item" type="button" (click)="selectExample(examples[0])">
+      <span class="recent-icon class-icon">C</span>
+      <span>Class diagram</span>
+    </button>
+    <button class="recent-item" type="button" (click)="selectExample(examples[1])">
+      <span class="recent-icon activity-icon">↗</span>
+      <span>Activity diagram</span>
+    </button>
+
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-footer">
+      <div class="avatar">I</div>
+      <div class="account-copy">
+        <strong>Inline workspace</strong>
+        <span>Diagram studio</span>
+      </div>
+      <button class="icon-button footer-menu" type="button" aria-label="Workspace options">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <circle cx="4" cy="10" r="1.3" /><circle cx="10" cy="10" r="1.3" /><circle cx="16" cy="10" r="1.3" />
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="brand-mark">i</span> inline</div>
+      <div class="breadcrumb"><span>Workspace</span><span class="crumb-divider">/</span><strong>Diagram studio</strong></div>
+      <div class="topbar-actions">
+        <button class="icon-button help-button" type="button" aria-label="Help">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5" />
+            <path d="M8.2 7.7a1.9 1.9 0 1 1 3.2 1.4c-.8.6-1.4 1-1.4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="10" cy="14" r=".8" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="studio-layout" [style.--panel-width]="panelWidth + '%'">
+      <section class="conversation">
+        <div class="conversation-scroll">
+          <div class="conversation-inner">
+            <div class="eyebrow"><span class="sparkle">✳</span> YOUR DIAGRAM STUDIO</div>
+            <h1>Bring your ideas<br class="mobile-break"> into focus.</h1>
+            <p class="intro">Describe a system or process. Inline will shape it into a diagram you can refine and render.</p>
+
+            <div class="conversation-thread" aria-live="polite">
+              @for (message of messages; track $index) {
+                <article class="message" [class.user-message]="message.role === 'user'">
+                  @if (message.role === 'assistant') {
+                    <span class="message-mark">i</span>
+                  }
+                  <p>{{ message.content }}</p>
+                </article>
+              }
+            </div>
+
+            @if (showExamples) {
+              <div class="examples">
+                <div class="examples-heading">A few places to start</div>
+                <div class="example-grid">
+                  @for (example of examples; track example.title) {
+                    <button class="example-card" type="button" (click)="selectExample(example)">
+                      <span class="example-type">{{ example.type === 'class' ? 'CLASS DIAGRAM' : 'ACTIVITY DIAGRAM' }}</span>
+                      <strong>{{ example.title }}</strong>
+                      <span class="example-description">{{ example.description }}</span>
+                      <span class="example-arrow" aria-hidden="true">↗</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer" [class.composer-disabled]="isBusy">
+            <textarea
+              [(ngModel)]="prompt"
+              (keydown)="onPromptKeydown($event)"
+              placeholder="Describe the diagram you want to create…"
+              aria-label="Describe the diagram you want to create"
+              rows="2"
+            ></textarea>
+            <div class="composer-bottom">
+              <div class="composer-tools">
+                <span class="composer-hint">Shift + Enter for a new line</span>
+              </div>
+              <button
+                class="send-button"
+                type="button"
+                [disabled]="prompt.trim().length < 3 || isBusy"
+                (click)="sendPrompt()"
+                aria-label="Generate diagram"
+              >
+                @if (isBusy) {
+                  <span class="spinner"></span>
+                } @else {
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M10 15V5m0 0L6 9m4-4 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                }
+              </button>
+            </div>
+          </div>
+          <div class="composer-note">Inline can make mistakes. Review your diagram before sharing.</div>
+        </div>
+      </section>
+
+      <div
+        class="panel-resizer"
+        role="separator"
+        aria-label="Resize diagram panel"
+        aria-orientation="vertical"
+        aria-valuemin="34"
+        aria-valuemax="60"
+        [attr.aria-valuenow]="panelWidth"
+        tabindex="0"
+        (pointerdown)="startResize($event)"
+        (keydown)="resizePanelWithKeyboard($event)"
+      >
+        <span></span>
+      </div>
+
+      <aside class="artifact-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-kicker">YOUR CANVAS</div>
+            <h2>Diagram preview</h2>
+          </div>
+          <button class="icon-button panel-more" type="button" aria-label="More preview options">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <circle cx="4" cy="10" r="1.3" /><circle cx="10" cy="10" r="1.3" /><circle cx="16" cy="10" r="1.3" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="panel-tabs" role="tablist" aria-label="Diagram output">
+          <button type="button" role="tab" [attr.aria-selected]="activeTab === 'preview'" [class.selected]="activeTab === 'preview'" (click)="setTab('preview')">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2.8" y="3.5" width="14.4" height="13" rx="2" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="7.2" cy="8" r="1.4" stroke="currentColor" stroke-width="1.2" />
+              <path d="m4 14 3.3-3 2.4 2 2.4-2.3 3.9 3.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Preview
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="activeTab === 'source'" [class.selected]="activeTab === 'source'" (click)="setTab('source')">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m7 5-5 5 5 5m6-10 5 5-5 5m-1-12-4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Source
+          </button>
+          <span class="tab-spacer"></span>
+          @if (activeTab === 'source') {
+            <button class="icon-action" type="button" [attr.aria-label]="copyLabel" [title]="copyLabel" (click)="copySource()">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="7" y="6" width="9" height="11" rx="1.8" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12.5 6V4.8A1.8 1.8 0 0 0 10.7 3H5.8A1.8 1.8 0 0 0 4 4.8v7.4A1.8 1.8 0 0 0 5.8 14H7" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </button>
+            <button class="icon-action" type="button" aria-label="Download source" title="Download source" (click)="downloadSource()">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 3.5v9m0 0 3.3-3.3M10 12.5 6.7 9.2M4 14v2.2h12V14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          } @else {
+            <button class="icon-action" type="button" [disabled]="!previewUrl" aria-label="Export SVG" title="Export SVG" (click)="downloadSvg()">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 3.5v9m0 0 3.3-3.3M10 12.5 6.7 9.2M4 14v2.2h12V14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button class="icon-action" type="button" [disabled]="isBusy" aria-label="Render diagram" title="Render diagram" (click)="renderSource()">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M16 8a6.2 6.2 0 0 0-10.7-2L4 7.5M4 4v3.5h3.5M4 12a6.2 6.2 0 0 0 10.7 2l1.3-1.5M16 16v-3.5h-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          }
+        </div>
+
+        <div class="panel-content">
+          @if (activeTab === 'preview') {
+            @if (previewUrl) {
+              <div
+                class="preview-canvas"
+                [class.is-zoomed]="previewZoom > 1"
+                [class.is-panning]="isPanning"
+                (wheel)="onPreviewWheel($event)"
+                (pointerdown)="startPreviewPan($event)"
+                (pointermove)="movePreviewPan($event)"
+              >
+                <img
+                  [src]="previewUrl"
+                  alt="Rendered Inline diagram preview"
+                  [style.transform]="'translate(' + panX + 'px, ' + panY + 'px) scale(' + previewZoom + ')'"
+                  (load)="onPreviewLoaded($event)"
+                >
+                <div class="zoom-controls" aria-label="Preview zoom controls">
+                  <button type="button" aria-label="Zoom out" title="Zoom out" [disabled]="previewZoom <= 0.5" (click)="zoomPreviewBy(-0.2); $event.stopPropagation()">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 10h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+                  </button>
+                  <span>{{ (previewZoom * 100).toFixed(0) }}%</span>
+                  <button type="button" aria-label="Zoom in" title="Zoom in" [disabled]="previewZoom >= 4" (click)="zoomPreviewBy(0.2); $event.stopPropagation()">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 5v10m-5-5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+                  </button>
+                  <button type="button" aria-label="Fit diagram to canvas" title="Fit diagram to canvas" (click)="resetPreviewZoom(); $event.stopPropagation()">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 8A5.7 5.7 0 0 1 15 6l1 1m0-3v3h-3M15.5 12A5.7 5.7 0 0 1 5 14l-1-1m0 3v-3h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="preview-empty">
+                <div class="empty-art" aria-hidden="true">
+                  <span class="art-box art-box-one"></span>
+                  <span class="art-box art-box-two"></span>
+                  <span class="art-box art-box-three"></span>
+                  <span class="art-line art-line-one"></span>
+                  <span class="art-line art-line-two"></span>
+                  <span class="art-dot"></span>
+                </div>
+                <strong>Your canvas is ready</strong>
+                <p>Generate a diagram or render your source to see it here.</p>
+              </div>
+            }
+          } @else {
+            <div class="source-editor">
+              <div class="editor-toolbar">
+                <span><span class="file-dot"></span> diagram.inline.yml</span>
+                <span class="format-label">YAML</span>
+              </div>
+              <textarea
+                [ngModel]="source"
+                (ngModelChange)="onSourceChange($event)"
+                class="code-editor"
+                spellcheck="false"
+                aria-label="Edit Inline YAML source"
+              ></textarea>
+              <div class="editor-footer">
+                <span>Inline YAML</span>
+                <span>{{ source.split('\n').length }} lines</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (diagnostics.length > 0) {
+          <div class="diagnostics" [class.diagnostics-error]="hasErrors">
+            <div class="diagnostics-heading">
+              <span class="diagnostic-indicator"></span>
+              {{ hasErrors ? 'Needs attention' : 'Render checks' }}
+              <span class="diagnostic-count">{{ diagnostics.length }}</span>
+            </div>
+            @for (diagnostic of diagnostics; track $index) {
+              <p class="diagnostic-message">
+                @if (diagnostic.line) { <span>Line {{ diagnostic.line }}: </span> }
+                {{ diagnostic.message }}
+              </p>
+            }
+          </div>
+        }
+
+        @if (statusMessage) {
+          <div class="status-message" role="alert">{{ statusMessage }}</div>
+        }
+
+        <div class="panel-footer">
+          <span>
+            <span class="footer-status-dot"></span>
+            @if (isBusy) { Rendering… } @else if (hasErrors) { Needs attention } @else if (hasRendered && previewUrl) { Render complete } @else { Ready to render }
+          </span>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
