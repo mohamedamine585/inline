@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.RenderController = void 0;
 const common_1 = require("@nestjs/common");
 const render_dto_1 = require("./render.dto");
+const render_scene_dto_1 = require("./render-scene.dto");
 const render_service_1 = require("./render.service");
 let RenderController = class RenderController {
     renderService;
@@ -23,6 +24,9 @@ let RenderController = class RenderController {
     }
     render(dto) {
         return this.renderService.render(dto.source);
+    }
+    renderScene(dto) {
+        return this.renderService.renderScene(dto.scene);
     }
 };
 exports.RenderController = RenderController;
@@ -33,6 +37,13 @@ __decorate([
     __metadata("design:paramtypes", [render_dto_1.RenderDto]),
     __metadata("design:returntype", void 0)
 ], RenderController.prototype, "render", null);
+__decorate([
+    (0, common_1.Post)('scene'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [render_scene_dto_1.RenderSceneDto]),
+    __metadata("design:returntype", void 0)
+], RenderController.prototype, "renderScene", null);
 exports.RenderController = RenderController = __decorate([
     (0, common_1.Controller)('render'),
     __metadata("design:paramtypes", [render_service_1.RenderService])

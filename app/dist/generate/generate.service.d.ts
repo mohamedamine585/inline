@@ -1,14 +1,25 @@
 import { ConfigService } from '@nestjs/config';
 import { RenderService, RenderDiagnostic } from '../render/render.service';
+export type GenerateResult = {
+    outcome: 'diagram';
+    yaml: string;
+    diagnostics: RenderDiagnostic[];
+    attempts: number;
+} | {
+    outcome: 'out_of_scope';
+    message: string;
+    attempts: number;
+};
+export declare function outOfScopeMessage(text: string): string | undefined;
+export declare function generationRequest(prompt: string, currentSource?: string, repair?: {
+    previousYaml: string;
+    diagnostics: RenderDiagnostic[];
+}): string;
 export declare class GenerateService {
     private readonly renderer;
     private readonly client;
     private readonly model;
     constructor(renderer: RenderService, cfg: ConfigService);
-    generate(prompt: string, type: 'class' | 'activity'): Promise<{
-        yaml: string;
-        diagnostics: RenderDiagnostic[];
-        attempts: number;
-    }>;
+    generate(prompt: string, type: 'class' | 'activity', currentSource?: string): Promise<GenerateResult>;
     private extractYaml;
 }

@@ -14,6 +14,7 @@ const class_validator_1 = require("class-validator");
 class GenerateDto {
     prompt;
     type;
+    currentSource;
 }
 exports.GenerateDto = GenerateDto;
 __decorate([
@@ -26,4 +27,10 @@ __decorate([
     (0, class_validator_1.IsIn)(['class', 'activity']),
     __metadata("design:type", String)
 ], GenerateDto.prototype, "type", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(30_000),
+    __metadata("design:type", String)
+], GenerateDto.prototype, "currentSource", void 0);
 //# sourceMappingURL=generate.dto.js.map

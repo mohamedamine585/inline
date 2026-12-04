@@ -2,7 +2,7 @@
 
 `inline` is a modular, high-performance TypeScript engine for rendering declarative diagrams from human-friendly YAML (`.inline.yml`) into clean, standards-compliant SVG graphics and intermediate scene graphs.
 
-It implements a modern compiler-like pipeline: **YAML Parsing & Source Mapping → Domain Model → Text Sizing & Graph Layout → Pure Scene Graph → SVG Serialization**.
+It implements a modern compiler-like pipeline: **YAML Parsing & Source Mapping → Domain Model → Text Sizing & Graph Layout → Pure Scene Graph → Style Cascade → SVG Serialization**.
 
 ---
 
@@ -29,7 +29,9 @@ flowchart TD
     LayoutResult --> ToScene["toScene()<br/>Construct Scene Graph"]
     ToScene --> SceneGraph["@inline/core SceneGraph<br/>(Serializable JSON AST)"]
     
-    SceneGraph --> Renderer["@inline/renderer-svg<br/>(Pure SVG Serializer)"]
+    SceneGraph --> StylePass["Style cascade<br/>(scene graph only)"]
+    LoadedInline --> StylePass
+    StylePass --> Renderer["@inline/renderer-svg<br/>(Pure SVG Serializer)"]
     Renderer --> SVGOutput["SVG File Output"]
 ```
 
@@ -54,6 +56,7 @@ flowchart TD
 - Uses `yaml` with a `LineCounter` to record exact character offsets, line numbers, and column positions for every AST node.
 - Validates required top-level sections: `meta` and `model` (with optional `layout` and `style`).
 - Provides tolerant parsers like `entryText()` that safely normalize single-entry YAML mappings (`- id: UUID`) into standard string tokens.
+- Keeps style rules in their own top-level section; the engine applies them to the finished scene graph without adding style data to the domain model.
 
 ### 2. Domain Model Building (`@inline/diagram-class`)
 - **Class Members**: Parsed via regex `MEMBER_RE` into visibility (`+`, `-`, `#`, `~`), member name, optional method parameters, and types.
@@ -90,6 +93,35 @@ flowchart TD
 - Emits clean, standalone `<svg>` documents with embedded `<defs>` for arrowheads and markers (`triangle-hollow`, `diamond-filled`, `diamond-hollow`, `arrow-open`).
 - Full XML entity escaping (`&`, `<`, `>`, `"`).
 - Injects `data-source-id` and `data-role` for DOM inspection or web-based interactivity.
+
+### Styling
+
+The optional top-level `style` section styles the scene graph after layout. It does not change model data or diagram structure. Set common defaults, then override a group or one item by its role/tag or source ID:
+
+```yaml
+style:
+  box:
+    fill: "#f7f9fc"
+    stroke: "#9cacc1"
+    radius: 8
+  arrow:
+    stroke: "#64748b"
+    strokeWidth: 2
+    marker: arrow-open
+  groups:
+    action:             # Activity node role
+      fill: "#eaf2ff"
+    entity:             # Class model tag
+      fill: "#e8f5e9"
+  nodes:
+    "Receive Order":    # One node by source ID
+      fill: "#fff3cd"
+  edges:
+    "Receive Order->Check Inventory":
+      markerEnd: triangle-hollow
+```
+
+`box` sets defaults for node rectangles, and `arrow` sets defaults for edge paths and arrowheads. `groups` matches scene roles (such as `action`, `decision`, or `class`), class `tags`, and class relation kinds (such as `association`). `nodes` and `edges` target an individual source ID. More specific rules override defaults: global → group → individual. `fill` styles shapes and backgrounds; use `textFill` to change text color without making text disappear against a matching node background. Other supported style properties are `stroke`, `strokeWidth`, `dash`, `radius`, `fontSize`, `fontFamily`, `fontWeight`, `fontStyle`, and `textAnchor`. Arrow rules additionally accept `marker`, `markerStart`, and `markerEnd`; marker values are `triangle-hollow`, `diamond-hollow`, `diamond-filled`, `arrow-open`, or `none`. Styling runs after layout; text-size overrides change rendered text but do not trigger a new layout pass.
 
 ---
 

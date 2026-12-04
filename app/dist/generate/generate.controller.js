@@ -22,7 +22,7 @@ let GenerateController = class GenerateController {
         this.generateService = generateService;
     }
     generate(dto) {
-        return this.generateService.generate(dto.prompt, dto.type);
+        return this.generateService.generate(dto.prompt, dto.type, dto.currentSource);
     }
 };
 exports.GenerateController = GenerateController;

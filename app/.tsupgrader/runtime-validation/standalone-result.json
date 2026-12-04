@@ -1,0 +1,99 @@
+{
+  "planHash": "b1eb3a8361afed05781bc4bd297a0b3834d89e236cf8183fd8a556d5f6e4a65a",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-02T13:21:25.0149327Z",
+  "retryCount": 2,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "builds-api",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E app@0.0.1 build\r\n\u003E nest build\r\n\r\n",
+        "durationMs": 4278
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E app@0.0.1 test\r\n\u003E vitest run\r\n\r\n\u001B[33m(!) Your Vite config uses features that are unsupported by \u0060configLoader: \u0027native\u0027\u0060, which is planned to become the default in a future major version of Vite:\r\n  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a \u0060.mjs\u0060 extension or set \u0060\u0022type\u0022: \u0022module\u0022\u0060 in the closest package.json\r\nSet \u0060VITE_CONFIG_NATIVE_IGNORE_WARNING=true\u0060 to suppress this warning.\u001B[39m\r\n\r\n RUN  v4.1.12 C:/Users/medamine/inline/app\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  7 passed (7)\r\n   Start at  14:21:21\r\n   Duration  1.58s (transform 190ms, setup 0ms, import 2.09s, tests 456ms, environment 0ms)\r\n\r\n",
+        "durationMs": 3117,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 7,
+          "testsPassed": 7,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "health-endpoint-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n{\u0022status\u0022:\u0022ok\u0022}\n--- server output ---\n\r\n\u003E app@0.0.1 start:prod\r\n\u003E node dist/main\r\n\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[NestFactory] \u001B[39m\u001B[32mStarting Nest application...\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigLoadedModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B8ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigHostModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mAppModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mConfigModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B1ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mRenderModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[InstanceLoader] \u001B[39m\u001B[32mGenerateModule dependencies initialized\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[RoutesResolver] \u001B[39m\u001B[32mHealthController {/health}:\u001B[39m\u001B[38;5;3m \u002B77ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[RouterExplorer] \u001B[39m\u001B[32mMapped {/health, GET} route\u001B[39m\u001B[38;5;3m \u002B2ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[RoutesResolver] \u001B[39m\u001B[32mRenderController {/render}:\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[RouterExplorer] \u001B[39m\u001B[32mMapped {/render, POST} route\u001B[39m\u001B[38;5;3m \u002B1ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[RouterExplorer] \u001B[39m\u001B[32mMapped {/render/scene, POST} route\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[RoutesResolver] \u001B[39m\u001B[32mGenerateController {/generate}:\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[RouterExplorer] \u001B[39m\u001B[32mMapped {/generate, POST} route\u001B[39m\u001B[38;5;3m \u002B0ms\u001B[39m\r\n\u001B[32m[Nest] 10720  - \u001B[39m02/12/2026 2:21:24 PM \u001B[32m    LOG\u001B[39m \u001B[38;5;3m[NestApplication] \u001B[39m\u001B[32mNest application successfully started\u001B[39m\u001B[38;5;3m \u002B1ms\u001B[39m\r\n",
+        "durationMs": 2043
+      }
+    ],
+    "executions": [
+      {
+        "source": "builds-api",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\medamine\\inline\\app",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\medamine\\inline\\app",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "health-endpoint-200",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "start:prod"
+        ],
+        "cwd": "C:\\Users\\medamine\\inline\\app",
+        "env": {
+          "PORT": "3017"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

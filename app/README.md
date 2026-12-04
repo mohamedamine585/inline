@@ -31,6 +31,17 @@
 $ npm install
 ```
 
+## Gemini diagram generation
+
+Create `app/.env.local` from `app/.env.local.example` and set `GEMINI_API_KEY` to a
+Google AI Studio API key. This local file is ignored by Git; do not put API keys
+in the tracked `.env` file. `GEMINI_MODEL` is optional and defaults to
+`gemini-2.5-flash`. Restart the API after changing these values.
+
+The generator supports Inline class and activity diagrams. Requests for other
+formats or unrelated tasks receive a concise out-of-scope response and leave the
+current diagram source unchanged.
+
 ## Compile and run the project
 
 ```bash

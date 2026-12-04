@@ -17,7 +17,11 @@ let AppModule = class AppModule {
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        imports: [config_1.ConfigModule.forRoot({ isGlobal: true }), render_module_1.RenderModule, generate_module_1.GenerateModule],
+        imports: [
+            config_1.ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env.local', '.env'] }),
+            render_module_1.RenderModule,
+            generate_module_1.GenerateModule,
+        ],
         controllers: [health_controller_1.HealthController],
     })
 ], AppModule);

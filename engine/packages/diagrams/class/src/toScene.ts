@@ -199,7 +199,10 @@ function classGroup(c: ClassNode, b: PlacedBox): SceneNode {
   compartment(c.attributes, "attr");
   compartment(c.methods, "meth");
 
-  return { kind: "group", id, sourceId: c.name, role: "class", label: `Class ${c.name}`, children: out };
+  return {
+    kind: "group", id, sourceId: c.name, role: "class", styleGroups: c.tags,
+    label: `Class ${c.name}`, children: out,
+  };
 }
 
 /**
@@ -240,7 +243,7 @@ function edgeGroup(r: Relation, relId: string, layout: LayoutResult): SceneNode 
     children.push({ kind: "text", id: `${id}:${key}`, sourceId: relId,
       x: box.x + box.width / 2, y: box.y + box.height * 0.75, text: t, style: withFont(styles[key], theme.font) });
   }
-  return { kind: "group", id, sourceId: relId, role: "edge",
+  return { kind: "group", id, sourceId: relId, role: "edge", styleGroups: [r.kind],
     label: `${r.kind} from ${r.from} to ${r.to}`, children };
 }
 

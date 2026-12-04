@@ -1,0 +1,71 @@
+<div
+  class="diagram-node"
+  [class.class-node]="node.role === 'class'"
+  [class.action-node]="node.role === 'action'"
+  [class.decision-node]="node.role === 'decision'"
+  [class.start-node]="node.role === 'start'"
+  [class.end-node]="node.role === 'end'"
+  [class.fork-node]="node.role === 'fork' || node.role === 'join'"
+  [class.is-selected]="selected"
+  [style.--node-stroke]="node.stroke"
+  [style.--node-fill]="node.fill"
+  [style.--node-stroke-width.px]="node.strokeWidth"
+  [style.backgroundColor]="node.role === 'decision' ? null : node.fill"
+  [style.borderColor]="node.stroke"
+  [style.borderWidth.px]="node.strokeWidth"
+  [style.borderStyle]="node.strokeWidth > 0 ? 'solid' : 'none'"
+  [style.borderRadius.px]="node.radius"
+  (click)="selectNode($event)"
+>
+  @if (node.role === 'class') {
+    @if (node.stereotype) {
+      <div class="node-text node-stereotype" [style.left.px]="node.stereotype.x - node.x" [style.top.px]="node.stereotype.y - node.y" [style.transform]="anchorTransform(node.stereotype.textAnchor)" [style.color]="node.stereotype.fill" [style.fontSize.px]="node.stereotype.fontSize" [style.fontFamily]="node.stereotype.fontFamily" [style.fontWeight]="node.stereotype.fontWeight" [style.fontStyle]="node.stereotype.fontStyle">
+        {{ node.stereotype.text }}
+      </div>
+    }
+    @if (node.title; as title) {
+      @if (editingTarget === 'title') {
+        <input class="inline-edit title-edit" autofocus [value]="draft" [style.left.px]="title.x - node.x" [style.top.px]="title.y - node.y" [style.width.px]="node.width - 24" [style.transform]="anchorTransform(title.textAnchor)" [style.fontSize.px]="title.fontSize" (input)="updateDraft($event)" (keydown)="onEditKeydown($event)" (blur)="finishEdit()" (pointerdown)="$event.stopPropagation()">
+      } @else {
+        <div class="node-text node-title" [style.left.px]="title.x - node.x" [style.top.px]="title.y - node.y" [style.transform]="anchorTransform(title.textAnchor)" [style.color]="title.fill" [style.fontSize.px]="title.fontSize" [style.fontFamily]="title.fontFamily" [style.fontWeight]="title.fontWeight" [style.fontStyle]="title.fontStyle" (dblclick)="beginEdit($event, 'title')">
+          {{ title.text }}
+        </div>
+      }
+    }
+    @for (divider of node.dividers; track $index) {
+      <div class="node-divider" [style.left.px]="divider.x - node.x" [style.top.px]="divider.y - node.y - divider.strokeWidth / 2" [style.width.px]="divider.width" [style.height.px]="divider.strokeWidth" [style.backgroundColor]="divider.stroke"></div>
+    }
+    @for (attribute of node.attributes; track $index) {
+      @if (editingTarget === 'attribute' && editingIndex === $index) {
+        <input class="inline-edit member-edit" autofocus [value]="draft" [style.left.px]="attribute.x - node.x" [style.top.px]="attribute.y - node.y" [style.transform]="anchorTransform(attribute.textAnchor)" [style.color]="attribute.fill" [style.fontSize.px]="attribute.fontSize" [style.fontFamily]="attribute.fontFamily" [style.fontWeight]="attribute.fontWeight" [style.fontStyle]="attribute.fontStyle" (input)="updateDraft($event)" (keydown)="onEditKeydown($event)" (blur)="finishEdit()" (pointerdown)="$event.stopPropagation()">
+      } @else {
+        <div class="node-text node-member" [style.left.px]="attribute.x - node.x" [style.top.px]="attribute.y - node.y" [style.transform]="anchorTransform(attribute.textAnchor)" [style.color]="attribute.fill" [style.fontSize.px]="attribute.fontSize" [style.fontFamily]="attribute.fontFamily" [style.fontWeight]="attribute.fontWeight" [style.fontStyle]="attribute.fontStyle" (dblclick)="beginEdit($event, 'attribute', $index)">
+          {{ attribute.text }}
+        </div>
+      }
+    }
+    @for (method of node.methods; track $index) {
+      @if (editingTarget === 'method' && editingIndex === $index) {
+        <input class="inline-edit member-edit" autofocus [value]="draft" [style.left.px]="method.x - node.x" [style.top.px]="method.y - node.y" [style.transform]="anchorTransform(method.textAnchor)" [style.color]="method.fill" [style.fontSize.px]="method.fontSize" [style.fontFamily]="method.fontFamily" [style.fontWeight]="method.fontWeight" [style.fontStyle]="method.fontStyle" (input)="updateDraft($event)" (keydown)="onEditKeydown($event)" (blur)="finishEdit()" (pointerdown)="$event.stopPropagation()">
+      } @else {
+        <div class="node-text node-member" [style.left.px]="method.x - node.x" [style.top.px]="method.y - node.y" [style.transform]="anchorTransform(method.textAnchor)" [style.color]="method.fill" [style.fontSize.px]="method.fontSize" [style.fontFamily]="method.fontFamily" [style.fontWeight]="method.fontWeight" [style.fontStyle]="method.fontStyle" (dblclick)="beginEdit($event, 'method', $index)">
+          {{ method.text }}
+        </div>
+      }
+    }
+  } @else if (node.role === 'action' || node.role === 'decision') {
+    @if (node.title; as title) {
+      @if (editingTarget === 'title') {
+        <input class="inline-edit activity-title-edit" autofocus [value]="draft" [style.left.px]="title.x - node.x" [style.top.px]="title.y - node.y" [style.width.px]="node.width * .9" [style.transform]="anchorTransform(title.textAnchor)" [style.fontSize.px]="title.fontSize" (input)="updateDraft($event)" (keydown)="onEditKeydown($event)" (blur)="finishEdit()" (pointerdown)="$event.stopPropagation()">
+      } @else {
+        <div class="node-text activity-label" [style.left.px]="title.x - node.x" [style.top.px]="title.y - node.y" [style.transform]="anchorTransform(title.textAnchor)" [style.color]="title.fill" [style.fontSize.px]="title.fontSize" [style.fontFamily]="title.fontFamily" [style.fontWeight]="title.fontWeight" [style.fontStyle]="title.fontStyle" (dblclick)="beginEdit($event, 'title')">
+          {{ title.text }}
+        </div>
+      }
+    }
+  } @else if (node.role === 'end') {
+    @if (node.endDot; as dot) {
+      <span class="end-node-center" [style.width.px]="dot.width" [style.height.px]="dot.height" [style.borderRadius.px]="dot.radius" [style.backgroundColor]="dot.fill"></span>
+    }
+  }
+</div>

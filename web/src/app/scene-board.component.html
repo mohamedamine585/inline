@@ -1,0 +1,95 @@
+<div
+  #viewport
+  class="board-viewport"
+  [class.is-panning]="isPanning"
+  (wheel)="onWheel($event)"
+  (pointerdown)="startPan($event)"
+  (pointermove)="movePan($event)"
+  (pointerup)="endPan()"
+  (pointercancel)="endPan()"
+>
+  <div class="board-frame" [style.width.px]="frameWidth" [style.height.px]="frameHeight">
+    <div
+      class="board-content"
+      [style.width.px]="scene.width"
+      [style.height.px]="scene.height"
+      [style.--scene-background]="scene.background"
+      [style.transform]="'scale(' + scale + ')'"
+      (click)="selectedNodeId = null"
+    >
+      <div class="board-background"></div>
+
+      @for (edge of edges; track edge.id) {
+        <div class="board-edge" aria-hidden="true">
+          @for (segment of edge.segments; track $index) {
+            <span
+              class="edge-segment"
+              [class.dashed]="segment.dashed"
+              [style.left.px]="segment.x"
+              [style.top.px]="segment.y - segment.width / 2"
+              [style.width.px]="segment.length"
+              [style.height.px]="segment.width"
+              [style.color]="segment.color"
+              [style.backgroundColor]="segment.color"
+              [style.backgroundImage]="segment.backgroundImage"
+              [style.transform]="'rotate(' + segment.angle + 'deg)'"
+            ></span>
+          }
+          @for (arrow of edge.arrows; track $index) {
+            <span
+              class="edge-arrow"
+              [class.open-arrow]="arrow.kind === 'arrow-open'"
+              [class.hollow-triangle]="arrow.kind === 'triangle-hollow'"
+              [class.filled-diamond]="arrow.kind === 'diamond-filled'"
+              [class.hollow-diamond]="arrow.kind === 'diamond-hollow'"
+              [style.left.px]="arrow.x"
+              [style.top.px]="arrow.y"
+              [style.color]="arrow.color"
+              [style.backgroundColor]="arrow.kind === 'diamond-filled' ? arrow.color : 'transparent'"
+              [style.transform]="'translate(-50%, -50%) rotate(' + arrow.angle + 'deg)'"
+            ></span>
+          }
+          @for (label of edge.labels; track $index) {
+            <span
+              class="edge-label"
+              [style.left.px]="label.x"
+              [style.top.px]="label.y"
+              [style.color]="label.color"
+              [style.fontSize.px]="label.fontSize"
+              [style.fontFamily]="label.fontFamily"
+              [style.fontWeight]="label.fontWeight"
+              [style.fontStyle]="label.fontStyle"
+              [style.transform]="label.anchorTransform"
+            >{{ label.text }}</span>
+          }
+        </div>
+      }
+
+      @for (node of nodes; track node.id) {
+        <app-diagram-node
+          [node]="node"
+          [selected]="selectedNodeId === node.id"
+          [style.left.px]="node.x"
+          [style.top.px]="node.y"
+          [style.width.px]="node.width"
+          [style.height.px]="node.height"
+          (selectedNode)="selectNode($event)"
+          (labelEdited)="editNodeLabel($event)"
+        ></app-diagram-node>
+      }
+    </div>
+  </div>
+
+  <div class="board-controls" aria-label="Board controls">
+    <button type="button" aria-label="Zoom out" title="Zoom out" [disabled]="zoom <= 0.5" (click)="zoomBy(-0.2); $event.stopPropagation()">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 10h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+    </button>
+    <span>{{ (scale * 100).toFixed(0) }}%</span>
+    <button type="button" aria-label="Zoom in" title="Zoom in" [disabled]="zoom >= 4" (click)="zoomBy(0.2); $event.stopPropagation()">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 5v10m-5-5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+    </button>
+    <button type="button" aria-label="Fit board to canvas" title="Fit board to canvas" (click)="fitBoard(true); $event.stopPropagation()">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 8A5.7 5.7 0 0 1 15 6l1 1m0-3v3h-3M15.5 12A5.7 5.7 0 0 1 5 14l-1-1m0 3v-3h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+  </div>
+</div>

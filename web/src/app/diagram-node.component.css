@@ -1,0 +1,19 @@
+:host { position: absolute; z-index: 2; display: block; }
+.diagram-node { position: absolute; inset: 0; box-sizing: border-box; overflow: visible; cursor: default; user-select: none; }
+.diagram-node.is-selected { box-shadow: 0 0 0 2px rgba(87, 119, 160, .32), 0 5px 13px rgba(30, 45, 65, .12); }
+.class-node { box-shadow: 0 2px 6px rgba(30, 45, 65, .08); }
+.node-text { position: absolute; z-index: 1; line-height: normal; white-space: pre; }
+.node-member { line-height: 1; }
+.node-stereotype, .node-title, .node-member, .activity-label { cursor: text; }
+.node-divider { position: absolute; z-index: 1; }
+.decision-node { overflow: visible; border: 0 !important; background: transparent !important; box-shadow: none; }
+.decision-node::before, .decision-node::after { position: absolute; inset: 0; content: ''; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.decision-node::before { background: var(--node-stroke, #d4a762); }
+.decision-node::after { inset: var(--node-stroke-width, 1.5px); background: var(--node-fill, #fff8eb); }
+.start-node { border-radius: 50%; }
+.end-node { border-radius: 50%; }
+.end-node-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.fork-node { border-radius: 3px; }
+.inline-edit { position: absolute; z-index: 2; box-sizing: border-box; min-width: 0; max-width: 100%; padding: 2px 4px; border: 1px solid #93a6bc; border-radius: 4px; outline: 0; background: #fff; color: #27364a; font: inherit; user-select: text; }
+.title-edit, .activity-title-edit { text-align: center; }
+.member-edit { right: 8px; line-height: 1; text-align: left; }

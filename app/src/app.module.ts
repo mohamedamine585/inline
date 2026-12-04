@@ -5,7 +5,11 @@ import { GenerateModule } from './generate/generate.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), RenderModule, GenerateModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env.local', '.env'] }),
+    RenderModule,
+    GenerateModule,
+  ],
   controllers: [HealthController],
 })
 export class AppModule {}

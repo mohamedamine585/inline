@@ -1,0 +1,28 @@
+:host { position: absolute; inset: 0; display: block; }
+.board-viewport { position: absolute; inset: 0; overflow: auto; background-color: #fff; background-image: radial-gradient(#e9ebe7 0.8px, transparent .8px); background-size: 17px 17px; }
+.board-viewport.is-panning { cursor: grabbing; }
+.board-frame { position: relative; margin: 18px auto; flex: none; }
+.board-content { position: absolute; inset: 0 auto auto 0; transform-origin: top left; }
+.board-background { position: absolute; inset: 0; background: var(--scene-background, #fff); cursor: grab; }
+.board-edge { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.edge-segment { position: absolute; z-index: 1; display: block; transform-origin: 0 50%; }
+.edge-arrow { position: absolute; z-index: 2; display: block; width: 14px; height: 12px; transform-origin: center; pointer-events: none; }
+.edge-arrow.open-arrow::before,
+.edge-arrow.hollow-triangle::before,
+.edge-arrow.hollow-triangle::after,
+.edge-arrow.filled-diamond,
+.edge-arrow.hollow-diamond::before,
+.edge-arrow.hollow-diamond::after { position: absolute; inset: 0; content: ''; }
+.edge-arrow.open-arrow::before { background: currentColor; clip-path: polygon(7% 8%, 86% 50%, 7% 92%, 7% 77%, 66% 50%, 7% 23%); }
+.edge-arrow.hollow-triangle::before { background: currentColor; clip-path: polygon(0 0, 86% 50%, 0 100%); }
+.edge-arrow.hollow-triangle::after { inset: 1.5px 3.5px; background: var(--scene-background, #fff); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.edge-arrow.filled-diamond { background: currentColor; clip-path: polygon(0 50%, 43% 0, 86% 50%, 43% 100%); }
+.edge-arrow.hollow-diamond::before { background: currentColor; clip-path: polygon(0 50%, 43% 0, 86% 50%, 43% 100%); }
+.edge-arrow.hollow-diamond::after { inset: 1px 3px; background: var(--scene-background, #fff); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
+.edge-label { position: absolute; z-index: 3; white-space: nowrap; line-height: 1; transform: translate(-50%, -80%); pointer-events: none; }
+.board-controls { position: absolute; z-index: 5; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; width: max-content; padding: 4px; border: 1px solid #e5e7e2; border-radius: 8px; background: rgba(255,255,255,.95); box-shadow: 0 2px 8px rgba(37,43,35,.08); }
+.board-controls button { width: 27px; height: 26px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #687468; cursor: pointer; }
+.board-controls button:hover:not(:disabled) { background: #eff2ee; color: #3e5745; }
+.board-controls button:disabled { color: #c8cbc5; cursor: not-allowed; }
+.board-controls button svg { width: 15px; height: 15px; }
+.board-controls span { min-width: 38px; color: #6d716a; text-align: center; font-size: 9px; font-variant-numeric: tabular-nums; }

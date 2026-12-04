@@ -6,7 +6,11 @@ const app_module_1 = require("./app.module");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
     app.useGlobalPipes(new common_1.ValidationPipe({ whitelist: true, transform: true }));
-    app.enableCors({ origin: process.env.WEB_ORIGIN ?? 'http://localhost:4200' });
+    const webOrigins = (process.env.WEB_ORIGIN ?? 'http://localhost:4200')
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+    app.enableCors({ origin: webOrigins });
     await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

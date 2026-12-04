@@ -89,4 +89,87 @@ describe("render(yaml)", () => {
     const r = await render("meta:\n  type: sequence\nmodel:\n  A:\n");
     expect(r.diagnostics[0]).toMatchObject({ code: "E_UNKNOWN_TYPE", range: { start: { line: 2 } } });
   });
+
+  it("applies group, individual, box, and arrow styles without changing model structure", async () => {
+    const r = await render(`
+meta:
+  type: activity
+model:
+  nodes:
+    - start
+    - action: Work
+    - end
+  edges:
+    - start --> Work
+    - Work --> end
+style:
+  box:
+    fill: "#f0f0f0"
+  arrow:
+    stroke: "#123456"
+    marker: triangle-hollow
+  groups:
+    action:
+      fill: "#eeeeee"
+  nodes:
+    Work:
+      fill: "#abcdef"
+      textFill: "#123456"
+  edges:
+    start->Work:
+      markerEnd: diamond-filled
+`);
+
+    expect(r.diagnostics).toEqual([]);
+    const action = r.scene!.root.find((node) => node.id === "activity:Work")!;
+    expect(action.kind).toBe("group");
+    if (action.kind !== "group") return;
+    expect(action.children[0]).toMatchObject({ kind: "rect", style: { fill: "#abcdef" } });
+    expect(action.children[1]).toMatchObject({ kind: "text", style: { fill: "#123456" } });
+
+    const start = r.scene!.root.find((node) => node.id === "activity:start")!;
+    expect(start.kind === "group" && start.children[0]).toMatchObject({
+      kind: "rect", style: { fill: "#f0f0f0" },
+    });
+
+    const firstEdge = r.scene!.root.find((node) => node.id === "edge:start->Work")!;
+    expect(firstEdge.kind === "group" && firstEdge.children[0]).toMatchObject({
+      kind: "path", markerEnd: "diamond-filled", style: { stroke: "#123456" },
+    });
+    const secondEdge = r.scene!.root.find((node) => node.id === "edge:Work->end")!;
+    expect(secondEdge.kind === "group" && secondEdge.children[0]).toMatchObject({
+      kind: "path", markerEnd: "triangle-hollow", style: { stroke: "#123456" },
+    });
+    expect(r.svg).toContain('fill="#abcdef"');
+    expect(r.svg).toContain('marker-end="url(#m-diamond-filled-123456)"');
+  });
+
+  it("applies class tag group styles and reports invalid style values", async () => {
+    const r = await render(`
+meta:
+  type: class
+model:
+  Customer:
+    tags: [entity]
+style:
+  groups:
+    entity:
+      fill: "#dbeafe"
+  nodes:
+    Customer:
+      fill: "#fff3cd"
+      strokeWidth: 3
+      fontSize: -2
+`);
+
+    const customer = r.scene!.root.find((node) => node.id === "class:Customer")!;
+    expect(customer.kind === "group" && customer.children[0]).toMatchObject({
+      kind: "rect", style: { fill: "#fff3cd", strokeWidth: 3 },
+    });
+    expect(customer.kind === "group" && customer.children[1]).toMatchObject({
+      kind: "text", style: { fill: "#26364a" },
+    });
+    expect(customer).not.toHaveProperty("styleGroups");
+    expect(r.diagnostics.map((item) => item.code)).toContain("W_BAD_STYLE_VALUE");
+  });
 });

@@ -7,6 +7,7 @@ import { classModule } from "@inline/diagram-class";
 import { activityModule } from "@inline/diagram-activity";
 import { ElkLayoutEngine } from "@inline/layout";
 import { renderSvg } from "@inline/renderer-svg";
+import { applyStyles } from "./styles";
 
 /**
  * Registry of all diagram type modules, keyed by `meta.type`.
@@ -151,7 +152,8 @@ export async function render(source: string, opts: RenderOptions = {}): Promise<
       layout: opts.layout ?? (sharedElk ??= new ElkLayoutEngine()),
       direction,
     });
-    return { svg: renderSvg(scene), scene, diagnostics: diag.items };
+    const styledScene = applyStyles(scene, loaded);
+    return { svg: renderSvg(styledScene), scene: styledScene, diagnostics: diag.items };
   } catch (e) {
     diag.error("E_LAYOUT_FAILED", e instanceof Error ? e.message : String(e));
     return { diagnostics: diag.items };

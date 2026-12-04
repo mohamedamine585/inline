@@ -92,6 +92,8 @@ interface GroupNode {
     sourceId?: string;
     /** Semantic hint for the renderer/consumer, e.g. `"class"` or `"edge"`. */
     role?: string;
+    /** Optional style selectors associated with this group, such as model tags. */
+    styleGroups?: string[];
     /** Accessible name emitted as `aria-label` on the SVG group. */
     label?: string;
     children: SceneNode[];

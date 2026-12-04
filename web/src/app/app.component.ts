@@ -1,6 +1,8 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SceneBoardComponent } from './scene-board.component';
+import type { SceneGraph } from './scene-types';
 
 type DiagramType = 'class' | 'activity';
 type PanelTab = 'preview' | 'source';
@@ -15,14 +17,17 @@ interface Diagnostic {
 
 interface RenderResponse {
   svg: string | null;
+  scene: SceneGraph | null;
   diagnostics: Diagnostic[];
 }
 
-interface GenerateResponse {
-  yaml: string;
-  diagnostics: Diagnostic[];
-  attempts: number;
+interface SvgResponse {
+  svg: string;
 }
+
+type GenerateResponse =
+  | { outcome: 'diagram'; yaml: string; diagnostics: Diagnostic[]; attempts: number }
+  | { outcome: 'out_of_scope'; message: string; attempts: number };
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -36,7 +41,7 @@ interface Example {
   prompt: string;
 }
 
-const API_URL = 'http://localhost:3000';
+const API_URL = 'http://localhost:3001';
 
 const EXAMPLES: Example[] = [
   {
@@ -98,11 +103,12 @@ layout:
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SceneBoardComponent],
   templateUrl: './app.component.html',
 })
-export class AppComponent implements OnDestroy {
+export class AppComponent {
   private readonly http = inject(HttpClient);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   readonly examples = EXAMPLES;
   readonly messages: ChatMessage[] = [
@@ -119,27 +125,17 @@ export class AppComponent implements OnDestroy {
   activeTab: PanelTab = 'preview';
   isBusy = false;
   hasRendered = false;
-  previewUrl: string | null = null;
+  previewSvg: string | null = null;
+  scene: SceneGraph | null = null;
   diagnostics: Diagnostic[] = [];
   statusMessage = '';
   copyLabel = 'Copy source';
   showExamples = true;
   panelWidth = 43.5;
-  previewZoom = 1;
-  panX = 0;
-  panY = 0;
-  isPanning = false;
-
   private layoutElement: HTMLElement | null = null;
-  private lastPanX = 0;
-  private lastPanY = 0;
 
   get hasErrors(): boolean {
     return this.diagnostics.some((diagnostic) => diagnostic.severity === 'error');
-  }
-
-  ngOnDestroy(): void {
-    this.revokePreviewUrl();
   }
 
   selectExample(example: Example): void {
@@ -157,8 +153,8 @@ export class AppComponent implements OnDestroy {
     this.diagnostics = [];
     this.statusMessage = '';
     this.showExamples = true;
-    this.setPreview(null);
-    this.resetPreviewZoom();
+    this.previewSvg = null;
+    this.scene = null;
     this.messages.splice(1);
   }
 
@@ -177,15 +173,24 @@ export class AppComponent implements OnDestroy {
       .post<GenerateResponse>(`${API_URL}/generate`, {
         prompt,
         type: this.diagramType,
+        currentSource: this.source,
       })
       .subscribe({
         next: (result) => {
+          if (result.outcome === 'out_of_scope') {
+            this.isBusy = false;
+            this.messages[this.messages.length - 1].content = result.message;
+            this.changeDetector.markForCheck();
+            return;
+          }
+
           this.source = result.yaml;
           this.diagnostics = result.diagnostics ?? [];
           this.activeTab = 'preview';
           this.messages[this.messages.length - 1].content = this.hasErrors
             ? 'I drafted the diagram, but it still has issues. Check the diagnostics and update the source.'
             : 'Your diagram is ready. You can refine it here or edit the Inline source in the panel.';
+          this.changeDetector.markForCheck();
           this.renderSource();
         },
         error: (error: unknown) => {
@@ -194,6 +199,7 @@ export class AppComponent implements OnDestroy {
             error,
             'I couldn’t generate the diagram.',
           );
+          this.changeDetector.markForCheck();
         },
       });
   }
@@ -207,16 +213,19 @@ export class AppComponent implements OnDestroy {
         next: (result) => {
           this.hasRendered = true;
           this.diagnostics = result.diagnostics ?? [];
-          this.setPreview(result.svg && !this.hasErrors ? result.svg : null);
+          this.previewSvg = result.svg && !this.hasErrors ? result.svg : null;
+          this.scene = result.scene && !this.hasErrors ? result.scene : null;
           this.isBusy = false;
           if (this.hasErrors) this.activeTab = 'source';
-          if (!result.svg && !this.hasErrors) {
-            this.statusMessage = 'The renderer did not return an SVG preview.';
+          if (!this.scene && !this.hasErrors) {
+            this.statusMessage = 'The renderer did not return a diagram scene.';
           }
+          this.changeDetector.markForCheck();
         },
         error: (error: unknown) => {
           this.isBusy = false;
           this.statusMessage = this.requestError(error, 'Rendering failed.');
+          this.changeDetector.markForCheck();
         },
       });
   }
@@ -253,8 +262,15 @@ export class AppComponent implements OnDestroy {
   }
 
   downloadSvg(): void {
-    if (!this.previewUrl) return;
-    this.downloadFile('diagram.svg', this.previewUrl, 'image/svg+xml');
+    if (!this.scene) return;
+    this.http
+      .post<SvgResponse>(`${API_URL}/render/scene`, { scene: this.scene })
+      .subscribe({
+        next: (result) => this.downloadFile('diagram.svg', result.svg, 'image/svg+xml'),
+        error: (error: unknown) => {
+          this.statusMessage = this.requestError(error, 'Could not export the board.');
+        },
+      });
   }
 
   startResize(event: PointerEvent): void {
@@ -274,7 +290,6 @@ export class AppComponent implements OnDestroy {
   @HostListener('window:pointerup')
   stopResize(): void {
     this.layoutElement = null;
-    this.isPanning = false;
   }
 
   resizePanelWithKeyboard(event: KeyboardEvent): void {
@@ -284,87 +299,18 @@ export class AppComponent implements OnDestroy {
     this.panelWidth = Math.min(60, Math.max(34, this.panelWidth + direction * 2));
   }
 
-  zoomPreviewBy(delta: number): void {
-    this.setPreviewZoom(this.previewZoom + delta);
-  }
-
-  resetPreviewZoom(): void {
-    this.previewZoom = 1;
-    this.panX = 0;
-    this.panY = 0;
-  }
-
-  onPreviewWheel(event: WheelEvent): void {
-    event.preventDefault();
-    this.setPreviewZoom(this.previewZoom + (event.deltaY < 0 ? 0.1 : -0.1));
-  }
-
-  startPreviewPan(event: PointerEvent): void {
-    if (this.previewZoom <= 1) return;
-    this.isPanning = true;
-    this.lastPanX = event.clientX;
-    this.lastPanY = event.clientY;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  }
-
-  movePreviewPan(event: PointerEvent): void {
-    if (!this.isPanning) return;
-    this.panX += event.clientX - this.lastPanX;
-    this.panY += event.clientY - this.lastPanY;
-    this.lastPanX = event.clientX;
-    this.lastPanY = event.clientY;
-  }
-
-  onPreviewLoaded(event: Event): void {
-    const image = event.currentTarget as HTMLImageElement;
-    const canvas = image.parentElement;
-    if (!canvas || !image.naturalWidth || !image.naturalHeight) return;
-
-    const availableWidth = Math.max(1, canvas.clientWidth - 32);
-    const availableHeight = Math.max(1, canvas.clientHeight - 32);
-    const fitScale = Math.min(
-      availableWidth / image.naturalWidth,
-      availableHeight / image.naturalHeight,
-    );
-    const readableScale = 15 / (13 * fitScale);
-    this.setPreviewZoom(Math.min(2.4, Math.max(1, readableScale)));
-  }
-
   private downloadFile(name: string, content: string, type: string): void {
     const anchor = document.createElement('a');
-    const url = content.startsWith('blob:')
-      ? content
-      : URL.createObjectURL(new Blob([content], { type }));
+    const url = URL.createObjectURL(new Blob([content], { type }));
     anchor.href = url;
     anchor.download = name;
     anchor.click();
-    if (url !== content) URL.revokeObjectURL(url);
-  }
-
-  private setPreview(svg: string | null): void {
-    this.revokePreviewUrl();
-    this.previewUrl = svg
-      ? URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
-      : null;
-    this.resetPreviewZoom();
-  }
-
-  private setPreviewZoom(zoom: number): void {
-    this.previewZoom = Math.min(4, Math.max(0.5, Math.round(zoom * 10) / 10));
-    if (this.previewZoom === 1) {
-      this.panX = 0;
-      this.panY = 0;
-    }
-  }
-
-  private revokePreviewUrl(): void {
-    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
-    this.previewUrl = null;
+    URL.revokeObjectURL(url);
   }
 
   private requestError(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse && error.status === 0) {
-      return 'Could not reach the Inline API. Make sure the backend is running at http://localhost:3000.';
+      return 'Could not reach the Inline API. Make sure the backend is running at http://localhost:3001.';
     }
     return `${fallback} ${this.errorMessage(error)}`;
   }

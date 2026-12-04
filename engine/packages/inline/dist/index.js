@@ -148,14 +148,14 @@ var theme = {
   background: "#ffffff",
   font: "system-ui, -apple-system, 'Segoe UI', sans-serif",
   mono: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
-  box: { fill: "#e8f0ff", stroke: "#4f8cff", strokeWidth: 1.5, radius: 6 },
-  header: { fontSize: 14, fontWeight: "bold", fill: "#1b2a4a", textAnchor: "middle" },
-  stereotype: { fontSize: 11, fontStyle: "italic", fill: "#4a5d85", textAnchor: "middle" },
-  member: { fontSize: 13, fill: "#1b2a4a", textAnchor: "start" },
-  divider: { stroke: "#4f8cff", strokeWidth: 1 },
-  edge: { stroke: "#33415c", strokeWidth: 1.5, fill: "none" },
-  edgeLabel: { fontSize: 12, fill: "#33415c", textAnchor: "middle" },
-  mult: { fontSize: 11, fill: "#33415c", textAnchor: "middle" }
+  box: { fill: "#f7f9fc", stroke: "#9cacc1", strokeWidth: 1.5, radius: 9 },
+  header: { fontSize: 16, fontWeight: "bold", fill: "#26364a", textAnchor: "middle" },
+  stereotype: { fontSize: 12, fontStyle: "italic", fill: "#718096", textAnchor: "middle" },
+  member: { fontSize: 14, fill: "#334155", textAnchor: "start" },
+  divider: { stroke: "#dbe3ee", strokeWidth: 1 },
+  edge: { stroke: "#64748b", strokeWidth: 1.6, fill: "none" },
+  edgeLabel: { fontSize: 13, fill: "#475569", textAnchor: "middle" },
+  mult: { fontSize: 12, fill: "#64748b", textAnchor: "middle" }
 };
 
 // ../diagrams/class/src/toScene.ts
@@ -269,7 +269,15 @@ function classGroup(c, b) {
   };
   compartment(c.attributes, "attr");
   compartment(c.methods, "meth");
-  return { kind: "group", id, sourceId: c.name, role: "class", label: `Class ${c.name}`, children: out };
+  return {
+    kind: "group",
+    id,
+    sourceId: c.name,
+    role: "class",
+    styleGroups: c.tags,
+    label: `Class ${c.name}`,
+    children: out
+  };
 }
 function edgeGroup(r, relId, layout) {
   const id = `edge:${relId}`;
@@ -307,6 +315,7 @@ function edgeGroup(r, relId, layout) {
     id,
     sourceId: relId,
     role: "edge",
+    styleGroups: [r.kind],
     label: `${r.kind} from ${r.from} to ${r.to}`,
     children
   };
@@ -527,24 +536,24 @@ var theme2 = {
   background: "#ffffff",
   font: "system-ui, -apple-system, 'Segoe UI', sans-serif",
   /** Rounded rectangle for action nodes. */
-  action: { fill: "#e8f0ff", stroke: "#4f8cff", strokeWidth: 1.5, radius: 8 },
-  actionText: { fontSize: 13, fill: "#1b2a4a", textAnchor: "middle" },
+  action: { fill: "#f3f7fd", stroke: "#91a6c3", strokeWidth: 1.5, radius: 10 },
+  actionText: { fontSize: 14, fill: "#26364a", textAnchor: "middle" },
   /** Filled diamond for decision nodes. */
-  decision: { fill: "#fef9c3", stroke: "#d97706", strokeWidth: 1.5 },
-  decisionText: { fontSize: 12, fill: "#1b2a4a", textAnchor: "middle" },
+  decision: { fill: "#fff8eb", stroke: "#d4a762", strokeWidth: 1.5 },
+  decisionText: { fontSize: 13, fill: "#455268", textAnchor: "middle" },
   /** Filled circle for start nodes. */
-  start: { fill: "#1b2a4a" },
+  start: { fill: "#536b83" },
   /** Outer ring and inner dot for end nodes. */
-  endOuter: { fill: "none", stroke: "#1b2a4a", strokeWidth: 2.5 },
-  endInner: { fill: "#1b2a4a" },
+  endOuter: { fill: "none", stroke: "#536b83", strokeWidth: 2.5 },
+  endInner: { fill: "#536b83" },
   /** Solid thick bar for fork and join nodes. */
-  forkJoin: { fill: "#1b2a4a" },
+  forkJoin: { fill: "#536b83" },
   /** Flow edges (arrows). */
-  edge: { stroke: "#33415c", strokeWidth: 1.5, fill: "none" },
+  edge: { stroke: "#64748b", strokeWidth: 1.6, fill: "none" },
   /** Guard label style (italic, grey). */
-  guard: { fontSize: 11, fill: "#6b7280", textAnchor: "middle", fontStyle: "italic" },
+  guard: { fontSize: 12, fill: "#718096", textAnchor: "middle", fontStyle: "italic" },
   /** Free-text edge label style. */
-  edgeLabel: { fontSize: 11, fill: "#33415c", textAnchor: "middle" }
+  edgeLabel: { fontSize: 12, fill: "#475569", textAnchor: "middle" }
 };
 
 // ../diagrams/activity/src/toScene.ts
@@ -1109,6 +1118,197 @@ ${scene.root.map((n) => renderNode(n, "")).join("\n")}
 `;
 }
 
+// ../engine/src/styles.ts
+var STYLE_KEYS = [
+  "fill",
+  "textFill",
+  "stroke",
+  "strokeWidth",
+  "dash",
+  "radius",
+  "fontSize",
+  "fontFamily",
+  "fontWeight",
+  "fontStyle",
+  "textAnchor"
+];
+var MARKERS = [
+  "triangle-hollow",
+  "diamond-hollow",
+  "diamond-filled",
+  "arrow-open"
+];
+var STRING_KEYS = ["fill", "textFill", "stroke", "dash", "fontFamily"];
+function readStyle(node, loaded, allowMarkers = false) {
+  const result = {};
+  if (node === void 0) return result;
+  if (!isMap2(node)) {
+    loaded.ctx.diag.warn("W_BAD_STYLE", "A style rule must be a mapping", rangeOf(node, loaded.ctx));
+    return result;
+  }
+  for (const pair of node.items) {
+    const key = asString(pair.key);
+    if (!key) {
+      loaded.ctx.diag.warn("W_UNKNOWN_STYLE_KEY", "Style property names must be strings", rangeOf(pair.key, loaded.ctx));
+      continue;
+    }
+    if (allowMarkers && (key === "marker" || key === "markerStart" || key === "markerEnd")) {
+      const marker = asString(pair.value);
+      if (marker === "none") {
+        result[key === "markerStart" ? "markerStart" : "markerEnd"] = null;
+      } else if (marker && MARKERS.includes(marker)) {
+        result[key === "markerStart" ? "markerStart" : "markerEnd"] = marker;
+      } else {
+        loaded.ctx.diag.warn(
+          "W_BAD_STYLE_VALUE",
+          `${key} must be one of ${MARKERS.join(", ")}, or "none"`,
+          rangeOf(pair.value, loaded.ctx)
+        );
+      }
+      continue;
+    }
+    if (!STYLE_KEYS.includes(key)) {
+      loaded.ctx.diag.warn("W_UNKNOWN_STYLE_KEY", `Unknown style property "${key}"`, rangeOf(pair.key, loaded.ctx));
+      continue;
+    }
+    const value = isScalar2(pair.value) ? pair.value.value : void 0;
+    if (STRING_KEYS.includes(key)) {
+      if (typeof value !== "string") {
+        loaded.ctx.diag.warn("W_BAD_STYLE_VALUE", `${key} must be a string`, rangeOf(pair.value, loaded.ctx));
+        continue;
+      }
+      result[key] = value;
+      continue;
+    }
+    if (key === "fontWeight") {
+      if (value === "normal" || value === "bold") result.fontWeight = value;
+      else loaded.ctx.diag.warn("W_BAD_STYLE_VALUE", 'fontWeight must be "normal" or "bold"', rangeOf(pair.value, loaded.ctx));
+      continue;
+    }
+    if (key === "fontStyle") {
+      if (value === "normal" || value === "italic") result.fontStyle = value;
+      else loaded.ctx.diag.warn("W_BAD_STYLE_VALUE", 'fontStyle must be "normal" or "italic"', rangeOf(pair.value, loaded.ctx));
+      continue;
+    }
+    if (key === "textAnchor") {
+      if (value === "start" || value === "middle" || value === "end") result.textAnchor = value;
+      else loaded.ctx.diag.warn("W_BAD_STYLE_VALUE", 'textAnchor must be "start", "middle", or "end"', rangeOf(pair.value, loaded.ctx));
+      continue;
+    }
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || key === "fontSize" && value === 0) {
+      loaded.ctx.diag.warn("W_BAD_STYLE_VALUE", `${key} must be a ${key === "fontSize" ? "positive" : "non-negative"} number`, rangeOf(pair.value, loaded.ctx));
+      continue;
+    }
+    if (key === "strokeWidth") result.strokeWidth = value;
+    else if (key === "radius") result.radius = value;
+    else if (key === "fontSize") result.fontSize = value;
+  }
+  return result;
+}
+function readRules(node, loaded, allowMarkers = false) {
+  const rules = /* @__PURE__ */ new Map();
+  if (node === void 0) return rules;
+  if (!isMap2(node)) {
+    loaded.ctx.diag.warn("W_BAD_STYLE", "A style selector section must be a mapping", rangeOf(node, loaded.ctx));
+    return rules;
+  }
+  for (const pair of node.items) {
+    const selector = asString(pair.key);
+    if (selector === void 0) {
+      loaded.ctx.diag.warn("W_BAD_STYLE_KEY", "Style selectors must be strings", rangeOf(pair.key, loaded.ctx));
+      continue;
+    }
+    rules.set(selector, readStyle(pair.value, loaded, allowMarkers));
+  }
+  return rules;
+}
+function styleForNode(style, kind) {
+  const keys = kind === "rect" ? ["fill", "stroke", "strokeWidth", "dash", "radius"] : kind === "text" ? ["stroke", "strokeWidth", "dash", "fontSize", "fontFamily", "fontWeight", "fontStyle", "textAnchor"] : ["fill", "stroke", "strokeWidth", "dash"];
+  const selected = {};
+  if (kind === "text" && style.textFill !== void 0) selected.fill = style.textFill;
+  for (const key of keys) {
+    if (kind === "text" && key === "fill") continue;
+    const value = style[key];
+    if (value !== void 0) Object.assign(selected, { [key]: value });
+  }
+  return selected;
+}
+function mergeStyle(node, rules) {
+  if (node.kind === "group" || rules.length === 0) return node;
+  const merged = rules.reduce((style, rule) => ({ ...style, ...styleForNode(rule, node.kind) }), node.style);
+  return { ...node, style: merged };
+}
+function withMarkers(node, rules) {
+  if (node.kind !== "path" || rules.length === 0) return node;
+  let markerStart = node.markerStart;
+  let markerEnd = node.markerEnd;
+  for (const rule of rules) {
+    if (rule.markerStart !== void 0) markerStart = rule.markerStart ?? void 0;
+    if (rule.markerEnd !== void 0) markerEnd = rule.markerEnd ?? void 0;
+  }
+  return { ...node, markerStart, markerEnd };
+}
+function applyCascade(node, cascade, rules) {
+  if (node.kind === "group") {
+    const isEdge = cascade.inEdge || node.role === "edge";
+    const groupStyles = [...cascade.groupStyles];
+    for (const key of [node.role, ...node.styleGroups ?? []]) {
+      if (key) {
+        const groupRule = rules.groups.get(key);
+        if (groupRule) groupStyles.push(groupRule);
+      }
+    }
+    const arrows = isEdge ? [...cascade.arrows, ...!cascade.inEdge ? [rules.arrow] : []] : cascade.arrows;
+    const individual = node.sourceId ? isEdge ? rules.edges.get(node.sourceId) : rules.nodes.get(node.sourceId) : void 0;
+    if (individual) {
+      if (isEdge) arrows.push(individual);
+      else groupStyles.push(individual);
+    }
+    return {
+      ...node,
+      children: node.children.map((child) => applyCascade(child, { groupStyles, arrows, inEdge: isEdge }, rules))
+    };
+  }
+  const base = !cascade.inEdge && node.kind === "rect" ? [rules.box] : [];
+  const styled = mergeStyle(node, [...base, ...cascade.groupStyles, ...cascade.inEdge ? cascade.arrows : []]);
+  return cascade.inEdge ? withMarkers(styled, cascade.arrows) : styled;
+}
+function clearStyleGroups(node) {
+  if (node.kind !== "group") return node;
+  const { styleGroups: _styleGroups, ...group } = node;
+  return { ...group, children: node.children.map(clearStyleGroups) };
+}
+function applyStyles(scene, loaded) {
+  if (loaded.style === void 0)
+    return { ...scene, root: scene.root.map(clearStyleGroups) };
+  if (!isMap2(loaded.style)) {
+    loaded.ctx.diag.warn("W_BAD_STYLE", "`style` must be a mapping", rangeOf(loaded.style, loaded.ctx));
+    return { ...scene, root: scene.root.map(clearStyleGroups) };
+  }
+  const sections = /* @__PURE__ */ new Map();
+  for (const pair of loaded.style.items) {
+    const key = asString(pair.key);
+    if (!key || !["box", "arrow", "groups", "nodes", "edges"].includes(key)) {
+      loaded.ctx.diag.warn(
+        "W_UNKNOWN_STYLE_KEY",
+        `Unknown style section "${key ?? "?"}" (expected box, arrow, groups, nodes, or edges)`,
+        rangeOf(pair.key, loaded.ctx)
+      );
+      continue;
+    }
+    sections.set(key, pair.value);
+  }
+  const rules = {
+    box: readStyle(sections.get("box"), loaded),
+    arrow: readStyle(sections.get("arrow"), loaded, true),
+    groups: readRules(sections.get("groups"), loaded),
+    nodes: readRules(sections.get("nodes"), loaded),
+    edges: readRules(sections.get("edges"), loaded, true)
+  };
+  const root = scene.root.map((node) => clearStyleGroups(applyCascade(node, { groupStyles: [], arrows: [], inEdge: false }, rules)));
+  return { ...scene, root };
+}
+
 // ../engine/src/index.ts
 var modules = /* @__PURE__ */ new Map([
   [classModule.type, classModule],
@@ -1140,7 +1340,8 @@ async function render(source, opts = {}) {
       layout: opts.layout ?? (sharedElk ??= new ElkLayoutEngine()),
       direction
     });
-    return { svg: renderSvg(scene), scene, diagnostics: diag.items };
+    const styledScene = applyStyles(scene, loaded);
+    return { svg: renderSvg(styledScene), scene: styledScene, diagnostics: diag.items };
   } catch (e) {
     diag.error("E_LAYOUT_FAILED", e instanceof Error ? e.message : String(e));
     return { diagnostics: diag.items };

@@ -19,7 +19,6 @@
   },
   "dependencies": {
     "elkjs": "^0.9.3",
-    "inline-diagrams": "file:inline-diagrams-0.1.0.tgz",
     "yaml": "^2.6.0"
   },
   "devDependencies": {

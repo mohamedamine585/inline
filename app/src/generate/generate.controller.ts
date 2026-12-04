@@ -8,6 +8,6 @@ export class GenerateController {
 
   @Post()
   generate(@Body() dto: GenerateDto) {
-    return this.generateService.generate(dto.prompt, dto.type);
+    return this.generateService.generate(dto.prompt, dto.type, dto.currentSource);
   }
 }
