@@ -1,6 +1,7 @@
 import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DatabaseService } from '../database/database.service';
+import { SessionsDataService } from './sessions-data.service';
 import { SessionsService } from './sessions.service';
 
 describe('SessionsService', () => {
@@ -14,7 +15,10 @@ describe('SessionsService', () => {
   const config = {
     get: vi.fn().mockReturnValue(undefined),
   } as unknown as ConfigService;
-  const service = new SessionsService(database, config);
+  const service = new SessionsService(
+    new SessionsDataService(database),
+    config,
+  );
 
   beforeEach(() => {
     query.mockReset().mockResolvedValue({ rows: [] });
@@ -25,7 +29,10 @@ describe('SessionsService', () => {
 
   it('does not let an anonymous session read a different conversation', async () => {
     await expect(
-      service.get('other-session', { sessionId: 'current-session', headers: {} }),
+      service.get('other-session', {
+        sessionId: 'current-session',
+        headers: {},
+      }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(query).not.toHaveBeenCalled();
   });
@@ -73,14 +80,21 @@ describe('SessionsService', () => {
       diagrams_generated: 3,
       total_tokens: '165',
     });
-    expect(query).toHaveBeenCalledWith(expect.stringContaining('user_id = $1'), [
-      'current-user',
-    ]);
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('user_id = $1'),
+      ['current-user'],
+    );
   });
 
   it('returns the saved profile name for the signed-in user', async () => {
     query.mockResolvedValueOnce({
-      rows: [{ id: 'current-user', email: 'user@example.com', display_name: 'user-a1b2c3' }],
+      rows: [
+        {
+          id: 'current-user',
+          email: 'user@example.com',
+          display_name: 'user-a1b2c3',
+        },
+      ],
     });
 
     await expect(
@@ -101,7 +115,9 @@ describe('SessionsService', () => {
 
   it('trims and saves an updated profile name', async () => {
     query.mockResolvedValueOnce({
-      rows: [{ id: 'current-user', email: 'user@example.com', display_name: 'Mina' }],
+      rows: [
+        { id: 'current-user', email: 'user@example.com', display_name: 'Mina' },
+      ],
     });
 
     await expect(
@@ -141,15 +157,18 @@ describe('SessionsService', () => {
       guest_diagram_limit: 3,
       total_tokens: '100',
     });
-    expect(query).toHaveBeenCalledWith(expect.stringContaining('ip_address = $1'), [
-      '192.0.2.10',
-    ]);
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('ip_address = $1'),
+      ['192.0.2.10'],
+    );
   });
 
   it('searches and paginates conversation titles and messages for the signed-in user', async () => {
     query
       .mockResolvedValueOnce({ rows: [{ total: 14 }] })
-      .mockResolvedValueOnce({ rows: [{ id: 'conversation-id', title: 'Release planning' }] });
+      .mockResolvedValueOnce({
+        rows: [{ id: 'conversation-id', title: 'Release planning' }],
+      });
 
     await expect(
       service.search(
@@ -189,11 +208,21 @@ describe('SessionsService', () => {
       .mockResolvedValueOnce({ rows: [{ total: 0 }] })
       .mockResolvedValueOnce({ rows: [] });
 
-    await expect(service.search({ auth: {
-      userId: 'current-user',
-      sessionId: 'active-session',
-      email: 'user@example.com',
-    }, headers: {} }, '', 0, 100)).resolves.toMatchObject({
+    await expect(
+      service.search(
+        {
+          auth: {
+            userId: 'current-user',
+            sessionId: 'active-session',
+            email: 'user@example.com',
+          },
+          headers: {},
+        },
+        '',
+        0,
+        100,
+      ),
+    ).resolves.toMatchObject({
       page: 1,
       pageSize: 50,
     });
@@ -208,7 +237,10 @@ describe('SessionsService', () => {
     query.mockResolvedValueOnce({ rows: [{ user_id: 'current-user' }] });
     clientQuery.mockImplementation(async (sql: string) => {
       if (sql.includes('UPDATE inline_sessions')) {
-        return { rows: [{ id: 'conversation-id', user_id: 'current-user' }], rowCount: 1 };
+        return {
+          rows: [{ id: 'conversation-id', user_id: 'current-user' }],
+          rowCount: 1,
+        };
       }
       return { rows: [], rowCount: 1 };
     });
@@ -225,15 +257,21 @@ describe('SessionsService', () => {
     ).resolves.toEqual({ deleted: 1 });
 
     expect(
-      clientQuery.mock.calls.some(([sql]) => String(sql).includes('SET deleted_at = now()')),
+      clientQuery.mock.calls.some(([sql]) =>
+        String(sql).includes('SET deleted_at = now()'),
+      ),
     ).toBe(true);
     for (const table of ['messages', 'scripts']) {
       expect(
-        clientQuery.mock.calls.some(([sql]) => String(sql).includes(`DELETE FROM ${table}`)),
+        clientQuery.mock.calls.some(([sql]) =>
+          String(sql).includes(`DELETE FROM ${table}`),
+        ),
       ).toBe(true);
     }
     expect(
-      clientQuery.mock.calls.some(([sql]) => String(sql).includes('DELETE FROM token_consumption')),
+      clientQuery.mock.calls.some(([sql]) =>
+        String(sql).includes('DELETE FROM token_consumption'),
+      ),
     ).toBe(false);
     expect(release).toHaveBeenCalledOnce();
   });

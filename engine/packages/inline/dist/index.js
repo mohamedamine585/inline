@@ -1251,6 +1251,7 @@ function withMarkers(node, rules) {
 function applyCascade(node, cascade, rules) {
   if (node.kind === "group") {
     const isEdge = cascade.inEdge || node.role === "edge";
+    const inBox = !isEdge && (node.role === "class" || node.role === "action");
     const groupStyles = [...cascade.groupStyles];
     for (const key of [node.role, ...node.styleGroups ?? []]) {
       if (key) {
@@ -1266,10 +1267,10 @@ function applyCascade(node, cascade, rules) {
     }
     return {
       ...node,
-      children: node.children.map((child) => applyCascade(child, { groupStyles, arrows, inEdge: isEdge }, rules))
+      children: node.children.map((child) => applyCascade(child, { groupStyles, arrows, inEdge: isEdge, inBox }, rules))
     };
   }
-  const base = !cascade.inEdge && node.kind === "rect" ? [rules.box] : [];
+  const base = cascade.inBox && node.kind === "rect" ? [rules.box] : [];
   const styled = mergeStyle(node, [...base, ...cascade.groupStyles, ...cascade.inEdge ? cascade.arrows : []]);
   return cascade.inEdge ? withMarkers(styled, cascade.arrows) : styled;
 }
@@ -1305,7 +1306,7 @@ function applyStyles(scene, loaded) {
     nodes: readRules(sections.get("nodes"), loaded),
     edges: readRules(sections.get("edges"), loaded, true)
   };
-  const root = scene.root.map((node) => clearStyleGroups(applyCascade(node, { groupStyles: [], arrows: [], inEdge: false }, rules)));
+  const root = scene.root.map((node) => clearStyleGroups(applyCascade(node, { groupStyles: [], arrows: [], inEdge: false, inBox: false }, rules)));
   return { ...scene, root };
 }
 

@@ -142,6 +142,12 @@ interface Cascade {
   groupStyles: RuleStyle[];
   arrows: ArrowStyle[];
   inEdge: boolean;
+  /**
+   * Whether the surrounding semantic group is a box-shaped node (`class` or
+   * `action`). The global `style.box` rule must not leak into activity
+   * start/end circles, fork/join bars, or other semantic shapes.
+   */
+  inBox: boolean;
 }
 
 function applyCascade(
@@ -157,6 +163,7 @@ function applyCascade(
 ): SceneNode {
   if (node.kind === "group") {
     const isEdge = cascade.inEdge || node.role === "edge";
+    const inBox = !isEdge && (node.role === "class" || node.role === "action");
     const groupStyles = [...cascade.groupStyles];
     for (const key of [node.role, ...(node.styleGroups ?? [])]) {
       if (key) {
@@ -177,11 +184,11 @@ function applyCascade(
     return {
       ...node,
       children: node.children.map((child) =>
-        applyCascade(child, { groupStyles, arrows, inEdge: isEdge }, rules)),
+        applyCascade(child, { groupStyles, arrows, inEdge: isEdge, inBox }, rules)),
     };
   }
 
-  const base = !cascade.inEdge && node.kind === "rect" ? [rules.box] : [];
+  const base = cascade.inBox && node.kind === "rect" ? [rules.box] : [];
   const styled = mergeStyle(node, [...base, ...cascade.groupStyles, ...(cascade.inEdge ? cascade.arrows : [])]);
   return cascade.inEdge ? withMarkers(styled, cascade.arrows) : styled;
 }
@@ -221,6 +228,6 @@ export function applyStyles(scene: SceneGraph, loaded: LoadedInline): SceneGraph
     edges: readRules(sections.get("edges"), loaded, true),
   };
   const root = scene.root.map((node) =>
-    clearStyleGroups(applyCascade(node, { groupStyles: [], arrows: [], inEdge: false }, rules)));
+    clearStyleGroups(applyCascade(node, { groupStyles: [], arrows: [], inEdge: false, inBox: false }, rules)));
   return { ...scene, root };
 }

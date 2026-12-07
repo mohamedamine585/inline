@@ -129,8 +129,11 @@ style:
 
     const start = r.scene!.root.find((node) => node.id === "activity:start")!;
     expect(start.kind === "group" && start.children[0]).toMatchObject({
-      kind: "rect", style: { fill: "#f0f0f0" },
+      kind: "rect", style: { radius: 12 },
     });
+    if (start.kind === "group" && start.children[0]?.kind === "rect") {
+      expect(start.children[0].style.fill).not.toBe("#f0f0f0");
+    }
 
     const firstEdge = r.scene!.root.find((node) => node.id === "edge:start->Work")!;
     expect(firstEdge.kind === "group" && firstEdge.children[0]).toMatchObject({
@@ -142,6 +145,48 @@ style:
     });
     expect(r.svg).toContain('fill="#abcdef"');
     expect(r.svg).toContain('marker-end="url(#m-diamond-filled-123456)"');
+  });
+
+  it("keeps UML start and end circles when a global box style is applied", async () => {
+    const r = await render(`
+meta:
+  type: activity
+model:
+  nodes:
+    - start
+    - action: Work
+    - end
+  edges:
+    - start --> Work
+    - Work --> end
+style:
+  box:
+    fill: "#f0f0f0"
+    radius: 8
+`);
+
+    expect(r.diagnostics).toEqual([]);
+
+    const group = (id: string) => {
+      const node = r.scene!.root.find((n) => n.id === id)!;
+      expect(node.kind).toBe("group");
+      return node.kind === "group" ? node.children : [];
+    };
+
+    const start = group("activity:start")[0]!;
+    expect(start).toMatchObject({ kind: "rect", width: 24, height: 24 });
+    if (start.kind !== "rect") return;
+    expect(start.style.radius).toBe(start.height / 2);
+    expect(start.style.fill).not.toBe("#f0f0f0");
+
+    const [endRing, endDot] = group("activity:end");
+    expect(endRing).toMatchObject({ kind: "rect", width: 28, height: 28 });
+    expect(endDot).toMatchObject({ kind: "rect", width: 16, height: 16 });
+    if (endRing?.kind !== "rect" || endDot?.kind !== "rect") return;
+    expect(endRing.style.radius).toBe(endRing.height / 2);
+    expect(endRing.style.fill).not.toBe("#f0f0f0");
+    expect(endDot.style.radius).toBe(endDot.height / 2);
+    expect(endDot.style.fill).not.toBe("#f0f0f0");
   });
 
   it("applies class tag group styles and reports invalid style values", async () => {

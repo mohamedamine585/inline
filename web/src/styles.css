@@ -30,7 +30,7 @@ button { color: inherit; }
 .nav-item, .recent-item { width: 100%; height: 37px; display: flex; align-items: center; gap: 10px; padding: 0 9px; border: 0; border-radius: 7px; background: transparent; color: #676962; text-align: left; font-size: 11px; cursor: pointer; }
 .nav-item svg { width: 16px; height: 16px; }
 .nav-item.active { background: #e5e7e2; color: #344a3c; font-weight: 600; }
-.account-nav-avatar { width: 20px; height: 20px; flex: 0 0 20px; font-size: 10px; }
+.avatar.account-nav-avatar { width: 20px; height: 20px; flex: 0 0 20px; font-size: 10px; }
 .recent-label { margin-top: 29px; }
 .recent-item { height: 36px; gap: 9px; color: #70716c; }
 .recent-item:hover { background: #e9e9e6; }
@@ -39,7 +39,7 @@ button { color: inherit; }
 .activity-icon { color: #a58364; }
 .sidebar-spacer { flex: 1; }
 .sidebar-footer { display: flex; align-items: center; padding: 12px 0 2px; border-top: 1px solid #e1e1dd; }
-.avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #dce5dc; color: #496254; font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; }
+.avatar { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 50%; background: #dce5dc; color: #496254; font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; }
 .account-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; }
 .account-copy strong { overflow: hidden; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .account-copy span { color: #8a8b86; font-size: 9px; }

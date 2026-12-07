@@ -2,6 +2,7 @@ import type { Response } from 'express';
 import { DatabaseService } from '../database/database.service';
 import type { SessionRequest } from '../sessions/session.types';
 import { GenerateController } from './generate.controller';
+import { GenerateDataService } from './generate-data.service';
 import { GenerateService } from './generate.service';
 
 describe('GenerateController guest quota', () => {
@@ -10,11 +11,18 @@ describe('GenerateController guest quota', () => {
     outcome: 'out_of_scope',
     message: 'Unsupported request.',
     attempts: 1,
-    tokenUsage: { model: 'test', inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+    tokenUsage: {
+      model: 'test',
+      inputTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+    },
   });
   const controller = new GenerateController(
     { generate } as unknown as GenerateService,
-    { inline: { query } } as unknown as DatabaseService,
+    new GenerateDataService({
+      inline: { query },
+    } as unknown as DatabaseService),
   );
   const response = { cookie: vi.fn() };
   const dto = { prompt: 'Create a diagram', type: 'class' as const };
@@ -29,18 +37,25 @@ describe('GenerateController guest quota', () => {
     const request: SessionRequest = {
       ip: '192.0.2.10',
       sessionId: 'active-session',
-      auth: { userId: 'user-id', sessionId: 'active-session', email: 'user@example.com' },
+      auth: {
+        userId: 'user-id',
+        sessionId: 'active-session',
+        email: 'user@example.com',
+      },
       headers: {},
     };
 
     await controller.generate(dto, request, response as unknown as Response);
 
-    expect(query.mock.calls.some(([sql]) => String(sql).includes('trial_usage'))).toBe(false);
+    expect(
+      query.mock.calls.some(([sql]) => String(sql).includes('trial_usage')),
+    ).toBe(false);
   });
 
   it('reserves and releases guest quota using the IP-specific guest counter', async () => {
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('INSERT INTO trial_usage')) return { rows: [{ diagrams_used: 1 }] };
+      if (sql.includes('INSERT INTO trial_usage'))
+        return { rows: [{ diagrams_used: 1 }] };
       return { rows: [] };
     });
     const request: SessionRequest = { ip: '192.0.2.10', headers: {} };
