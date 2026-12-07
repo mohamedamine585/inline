@@ -1,9 +1,18 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
-import type { Direction, LayoutEngine, LayoutGraph, LayoutResult, Point } from "@inline/core";
+import type { Direction, LayoutEngine, LayoutGraph, LayoutNode, LayoutResult, Point } from "@inline/core";
 
 /** Maps the abstract `Direction` enum to ELK's `elk.direction` string values. */
 const DIRECTION: Record<Direction, string> = { TB: "DOWN", LR: "RIGHT", BT: "UP", RL: "LEFT" };
+
+/** Whether any node in the tree is a compound container. */
+const hasHierarchy = (nodes: LayoutNode[]): boolean =>
+  nodes.some((node) => (node.children?.length ?? 0) > 0 || hasHierarchy(node.children ?? []));
+
+/** Whether any node in the tree requests an ELK partition. */
+const hasPartitions = (nodes: LayoutNode[]): boolean =>
+  nodes.some((node) =>
+    node.layoutOptions?.["elk.partition"] !== undefined || hasPartitions(node.children ?? []));
 
 /**
  * Default ELK layout properties, tuned for UML-style boxes-and-arrows diagrams.
@@ -23,13 +32,49 @@ const DEFAULTS: Record<string, string> = {
   // Last segment of a route must exceed the 12 px arrowhead tip, or the marker overhangs a bend.
   "elk.layered.spacing.edgeNodeBetweenLayers": "28",
   "elk.spacing.edgeEdge": "15",
-  "elk.spacing.edgeLabel": "4",
+  /**
+   * Spend extra compute on the ordering phase. `LAYER_SWEEP` plus a high
+   * thoroughness is ELK's strongest deterministic crossing minimisation;
+   * render time grows, but layouts stay stable and readable.
+   */
+  "elk.layered.thoroughness": "12",
+  "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
+  "elk.layered.crossingMinimization.greedySwitch.type": "TWO_SIDED",
+  "elk.layered.crossingMinimization.semiInteractive": "false",
+  /** Brandes–Köpf produces balanced, symmetric node placement per layer. */
+  "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
+  "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED",
+  /** Greedy cycle breaking gives deterministic results for cyclic association graphs. */
+  "elk.layered.cycleBreaking.strategy": "GREEDY",
+  /** Compact the result after ordering to remove unnecessary edge lengths. */
+  "elk.layered.compaction.postCompaction.strategy": "EDGE_LENGTH",
+  /** Reserve more space around labels so they do not touch routes. */
+  "elk.spacing.edgeLabel": "8",
+  "elk.layered.spacing.edgeEdgeBetweenLayers": "20",
   /**
    * Treats the user's declaration order as a tiebreaker when placing nodes.
    * This keeps small edits from reshuffling the entire diagram.
    */
   "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
 };
+
+export {
+  containsPoint,
+  inflate,
+  overlaps,
+  placeLabelOnPath,
+  pointAtDistance,
+  polylineIntersectsRect,
+  polylineLength,
+  routeAroundObstacles,
+  segmentIntersectsRect,
+  simplifyPoints,
+  type LabelPlacementOptions,
+  type PathPosition,
+  type PlacedLabel,
+  type Rect,
+  type RouteOptions,
+} from "./routing";
 
 /**
  * Concrete `LayoutEngine` implementation powered by
@@ -73,10 +118,18 @@ export class ElkLayoutEngine implements LayoutEngine {
    *   routed paths for all edges, and positioned boxes for all labels.
    */
   async layout(g: LayoutGraph): Promise<LayoutResult> {
+    const hierarchy = hasHierarchy(g.nodes);
+    const partitions = hasPartitions(g.nodes);
     const root: ElkNode = {
       id: "root",
-      layoutOptions: { ...DEFAULTS, "elk.direction": DIRECTION[g.direction], ...this.overrides },
-      children: g.nodes.map((n) => ({ id: n.id, width: n.width, height: n.height })),
+      layoutOptions: {
+        ...DEFAULTS,
+        "elk.direction": DIRECTION[g.direction],
+        ...(hierarchy ? { "elk.hierarchyHandling": "INCLUDE_CHILDREN" } : {}),
+        ...(partitions ? { "elk.partitioning.activate": "true" } : {}),
+        ...this.overrides,
+      },
+      children: g.nodes.map(toElkNode),
       edges: g.edges.map((e) => ({
         id: e.id,
         sources: [e.source],
@@ -94,8 +147,15 @@ export class ElkLayoutEngine implements LayoutEngine {
     const out = await this.elk.layout(root);
 
     const result: LayoutResult = { width: out.width ?? 0, height: out.height ?? 0, nodes: {}, edges: {} };
-    for (const n of out.children ?? [])
-      result.nodes[n.id] = { x: n.x ?? 0, y: n.y ?? 0, width: n.width ?? 0, height: n.height ?? 0 };
+    // ELK returns child coordinates relative to their parent. Flatten the tree
+    // so every node (including compound containers) has absolute canvas coordinates.
+    const collect = (n: ElkNode, offsetX: number, offsetY: number): void => {
+      const x = offsetX + (n.x ?? 0);
+      const y = offsetY + (n.y ?? 0);
+      result.nodes[n.id] = { x, y, width: n.width ?? 0, height: n.height ?? 0 };
+      for (const child of n.children ?? []) collect(child, x, y);
+    };
+    for (const child of out.children ?? []) collect(child, 0, 0);
 
     for (const e of (out.edges ?? []) as ElkExtendedEdge[]) {
       const s = e.sections?.[0];
@@ -108,4 +168,20 @@ export class ElkLayoutEngine implements LayoutEngine {
     }
     return result;
   }
+}
+
+/**
+ * Converts one abstract layout node into ELK's tree format.
+ * Leaf nodes carry their measured size; compound nodes let ELK compute their
+ * size from children plus padding.
+ */
+function toElkNode(n: LayoutNode): ElkNode {
+  const children = n.children ?? [];
+  return {
+    id: n.id,
+    ...(children.length > 0
+      ? { children: children.map(toElkNode) }
+      : { width: n.width, height: n.height }),
+    ...(n.layoutOptions ? { layoutOptions: n.layoutOptions } : {}),
+  };
 }

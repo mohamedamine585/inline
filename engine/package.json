@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*" 
-   ],
+    "packages/*",
+    "packages/diagrams/*"
+  ],
   "scripts": {
     "example": "tsx examples/order-system.ts",
     "test": "vitest run",

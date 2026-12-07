@@ -105,7 +105,7 @@ export function entryText(node: unknown): string | undefined {
  * All diagram metadata lives here — the type selector, format version, and title.
  */
 export interface InlineMeta {
-  /** Format version (`meta.inline`), if present. Should be `1`. */
+  /** Format version (`meta.inline`), if present. Supported: `1` and `2`. */
   inline?: number;
   /** Diagram type key (e.g. `"class"`). Used to look up the diagram module. */
   type: string;
@@ -141,7 +141,29 @@ export interface DiagramEnv {
   measurer: TextMeasurer;
   layout: LayoutEngine;
   direction: Direction;
+  /**
+   * Orientation of parent → child hierarchy edges (`layout.parent-child-layout`).
+   * Diagram modules that reverse hierarchy edges (class/use case
+   * generalizations) compare it with `direction`: when both match, the parent
+   * is submitted first; when they are opposite on the same axis, the child is
+   * submitted first so the parent stays on the requested side.
+   */
+  parentChildLayout: Direction;
 }
+
+/**
+ * Resolved layout settings read from the document's `layout` section.
+ * `direction` is the overall flow; `parentChildLayout` is the hierarchy
+ * orientation requested by the author.
+ */
+export interface LayoutSettings {
+  direction: Direction;
+  parentChildLayout: Direction;
+}
+
+/** True when two directions share the same axis (horizontal or vertical). */
+const sameAxis = (a: Direction, b: Direction): boolean =>
+  (a === "TB" || a === "BT") === (b === "TB" || b === "BT");
 
 /**
  * Contract every diagram type must implement.
@@ -163,6 +185,18 @@ export interface DiagramModule<M> {
   /** Unique type key matching `meta.type` in the YAML file. */
   type: string;
   /**
+   * Minimum `meta.inline` format version required by this diagram type.
+   * Defaults to `1`. Version 2 diagram types (such as `usecase`) set this to
+   * `2` so older documents fail with a clear, source-mapped diagnostic.
+   */
+  minFormatVersion?: number;
+  /**
+   * Direction to use when the document omits `layout.direction`.
+   * Defaults to `"TB"`. Diagram types with an inherent reading direction
+   * (for example use case diagrams) can choose another default.
+   */
+  defaultDirection?: Direction;
+  /**
    * Parses the raw `model` YAML node into a typed domain model.
    * Should record all validation errors/warnings via `loaded.ctx.diag`.
    * @returns The domain model, or `null` if unrecoverable errors were found.
@@ -177,6 +211,61 @@ export interface DiagramModule<M> {
 
 const DIRECTIONS: Direction[] = ["TB", "LR", "BT", "RL"];
 
+/** Reads one direction field, warning and returning `undefined` when invalid. */
+function readDirection(
+  loaded: LoadedInline,
+  node: unknown,
+  key: string,
+): Direction | undefined {
+  if (!isMap(node)) return undefined;
+  const pair = findPair(node, key);
+  if (!pair) return undefined;
+  const value = asString(pair.value)?.toUpperCase();
+  if (value && (DIRECTIONS as string[]).includes(value)) return value as Direction;
+  loaded.ctx.diag.warn(
+    "W_BAD_DIRECTION",
+    `layout.${key} must be one of ${DIRECTIONS.join(", ")}`,
+    rangeOf(pair.value, loaded.ctx),
+  );
+  return undefined;
+}
+
+/**
+ * Reads the `layout` section and resolves the overall flow direction together
+ * with the parent → child hierarchy orientation.
+ *
+ * - `layout.direction` is the overall flow direction.
+ * - `layout.parent-child-layout` is the orientation of hierarchy edges
+ *   (`TB` = parent on top, child below; `LR` = parent on the left, child on
+ *   the right; and so on).
+ * - When only one is present it defines the overall direction.
+ * - Opposite values on the same axis are both honoured: the overall flow uses
+ *   `direction`, while hierarchy edges are flipped to keep the parent on the
+ *   requested side.
+ * - Perpendicular values are impossible in a single layered layout: a
+ *   `W_LAYOUT_CONFLICT` warning is emitted and `direction` is used for both.
+ *
+ * @param loaded - The parsed inline file.
+ * @param fallback - Direction used when neither key is present.
+ */
+export function readLayoutSettings(loaded: LoadedInline, fallback: Direction = "TB"): LayoutSettings {
+  const direction = readDirection(loaded, loaded.layout, "direction");
+  const requestedParentChild = readDirection(loaded, loaded.layout, "parent-child-layout");
+
+  if (direction && requestedParentChild && !sameAxis(direction, requestedParentChild)) {
+    loaded.ctx.diag.warn(
+      "W_LAYOUT_CONFLICT",
+      `layout.direction (${direction}) and layout.parent-child-layout (${requestedParentChild}) use perpendicular axes; ` +
+      `using ${direction} for both. A single layered layout cannot satisfy both.`,
+      rangeOf(loaded.layout, loaded.ctx),
+    );
+    return { direction, parentChildLayout: direction };
+  }
+
+  const resolved = direction ?? requestedParentChild ?? fallback;
+  return { direction: resolved, parentChildLayout: requestedParentChild ?? resolved };
+}
+
 /**
  * Reads the `layout.direction` field from the loaded inline file and returns
  * a validated `Direction` enum value.
@@ -188,14 +277,7 @@ const DIRECTIONS: Direction[] = ["TB", "LR", "BT", "RL"];
  * @param fallback - Direction to use when none is specified. Defaults to `"TB"`.
  */
 export function readLayoutOptions(loaded: LoadedInline, fallback: Direction = "TB"): Direction {
-  const node = loaded.layout;
-  if (!isMap(node)) return fallback;
-  const pair = findPair(node, "direction");
-  if (!pair) return fallback;
-  const v = asString(pair.value)?.toUpperCase();
-  if (v && (DIRECTIONS as string[]).includes(v)) return v as Direction;
-  loaded.ctx.diag.warn("W_BAD_DIRECTION", `layout.direction must be one of ${DIRECTIONS.join(", ")}; using ${fallback}`, rangeOf(pair.value, loaded.ctx));
-  return fallback;
+  return readLayoutSettings(loaded, fallback).direction;
 }
 
 const SECTIONS = ["meta", "model", "style", "layout"];
@@ -210,7 +292,7 @@ const SECTIONS = ["meta", "model", "style", "layout"];
  * 3. Unknown top-level keys emit `W_UNKNOWN_SECTION` warnings.
  * 4. `meta` and `model` sections must both be present.
  * 5. `meta.type` must be a non-empty string.
- * 6. `meta.inline` version must be `1` (warns otherwise).
+ * 6. `meta.inline` version must be `1` or `2` (warns otherwise).
  *
  * @param text - Raw UTF-8 contents of the `.inline.yml` file.
  * @param diag - Diagnostics collector to receive errors and warnings.
@@ -272,7 +354,7 @@ export function loadInline(text: string, diag: Diagnostics): LoadedInline | null
   const verPair = findPair(metaNode, "inline");
   if (verPair) {
     const v = isScalar(verPair.value) ? verPair.value.value : undefined;
-    if (v !== 1) diag.warn("W_FORMAT_VERSION", `Unsupported format version ${String(v)}; this engine reads version 1`, rangeOf(verPair.value, ctx));
+    if (v !== 1 && v !== 2) diag.warn("W_FORMAT_VERSION", `Unsupported format version ${String(v)}; this engine reads versions 1 and 2`, rangeOf(verPair.value, ctx));
   }
   const titlePair = findPair(metaNode, "title");
 

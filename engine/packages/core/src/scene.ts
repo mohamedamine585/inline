@@ -54,10 +54,19 @@ interface Base {
   style: Style;
 }
 
-/** A rectangle primitive — used for class boxes and dividers. */
+/** A rectangle primitive — used for class boxes, dividers, and activity shapes. */
 export interface RectNode extends Base {
   kind: "rect";
   x: number; y: number; width: number; height: number;
+}
+
+/**
+ * An ellipse primitive — used for UML use case nodes.
+ * `cx`/`cy` are the center coordinates and `rx`/`ry` the two radii.
+ */
+export interface EllipseNode extends Base {
+  kind: "ellipse";
+  cx: number; cy: number; rx: number; ry: number;
 }
 
 /**
@@ -103,7 +112,7 @@ export interface GroupNode {
 }
 
 /** Discriminated union of all renderable scene node types. */
-export type SceneNode = RectNode | TextNode | PathNode | GroupNode;
+export type SceneNode = RectNode | EllipseNode | TextNode | PathNode | GroupNode;
 
 /**
  * The root of the diagram's scene graph.

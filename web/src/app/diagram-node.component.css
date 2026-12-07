@@ -12,6 +12,10 @@
 .decision-node::after { inset: var(--node-stroke-width, 1.5px); background: var(--node-fill, #fff8eb); }
 .start-node { border-radius: 50%; }
 .end-node { border-radius: 50%; }
+.usecase-node { border-radius: 50%; }
+.actor-node { border: 0 !important; background: transparent !important; }
+.system-node { background: transparent !important; }
+.component-node { border-radius: 6px; }
 .end-node-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .fork-node { border-radius: 3px; }
 .inline-edit { position: absolute; z-index: 2; box-sizing: border-box; min-width: 0; max-width: 100%; padding: 2px 4px; border: 1px solid #93a6bc; border-radius: 4px; outline: 0; background: #fff; color: #27364a; font: inherit; user-select: text; }

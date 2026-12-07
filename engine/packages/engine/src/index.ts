@@ -2,9 +2,10 @@ import {
   ApproxTextMeasurer, createDiagnostics,
   type Diagnostic, type LayoutEngine, type SceneGraph, type TextMeasurer,
 } from "@inline/core";
-import { loadInline, readLayoutOptions, type DiagramModule } from "@inline/parser";
+import { loadInline, readLayoutSettings, type DiagramModule } from "@inline/parser";
 import { classModule } from "@inline/diagram-class";
 import { activityModule } from "@inline/diagram-activity";
+import { useCaseModule } from "@inline/diagram-usecase";
 import { ElkLayoutEngine } from "@inline/layout";
 import { renderSvg } from "@inline/renderer-svg";
 import { applyStyles } from "./styles";
@@ -19,6 +20,7 @@ import { applyStyles } from "./styles";
 const modules = new Map<string, DiagramModule<any>>([
   [classModule.type,    classModule],
   [activityModule.type, activityModule],
+  [useCaseModule.type,  useCaseModule],
 ]);
 
 /**
@@ -50,7 +52,7 @@ export function registerModule<M>(mod: DiagramModule<M>): void {
  *
  * @example
  * ```ts
- * console.log(listModuleTypes()); // ["class", "activity"]
+ * console.log(listModuleTypes()); // ["class", "activity", "usecase"]
  * ```
  */
 export function listModuleTypes(): string[] {
@@ -100,15 +102,18 @@ let sharedElk: ElkLayoutEngine | undefined;
  *    source-mapped diagnostics.
  * 2. **Module lookup** — `meta.type` is resolved against the `modules` registry.
  *    Unknown types produce `E_UNKNOWN_TYPE` with a list of available types.
- * 3. **Build model** — `mod.buildModel()` validates and parses the `model` section
+ * 3. **Version check** — the document's `meta.inline` must meet the module's
+ *    `minFormatVersion` (version 2 is required for use case diagrams).
+ * 4. **Build model** — `mod.buildModel()` validates and parses the `model` section
  *    into a diagram-specific domain model.
- * 4. **Read layout options** — `readLayoutOptions()` reads `layout.direction`.
- * 5. **Render scene** — `mod.toScene()` measures text, runs ELK layout, and
+ * 5. **Read layout options** — `readLayoutOptions()` reads `layout.direction`,
+ *    falling back to the module's `defaultDirection`.
+ * 6. **Render scene** — `mod.toScene()` measures text, runs ELK layout, and
  *    assembles a serializable `SceneGraph`.
- * 6. **Serialize SVG** — `renderSvg()` converts the scene graph to an SVG string.
+ * 7. **Serialize SVG** — `renderSvg()` converts the scene graph to an SVG string.
  *
  * **Error vs warning behaviour:**
- * - *Errors* in stages 1–4 cause early return with just `diagnostics` and no SVG.
+ * - *Errors* in stages 1–5 cause early return with just `diagnostics` and no SVG.
  * - *Warnings* (e.g. `W_IMPLICIT_CLASS`, `W_IMPLICIT_NODE`) are non-blocking —
  *   rendering continues and both SVG and warnings are returned.
  * - Layout/serialization exceptions are caught and reported as `E_LAYOUT_FAILED`.
@@ -140,17 +145,28 @@ export async function render(source: string, opts: RenderOptions = {}): Promise<
     return { diagnostics: diag.items };
   }
 
-  // Stage 3 & 4: Build domain model and read layout direction
+  // Stage 3: Enforce the module's minimum format version
+  const formatVersion = loaded.meta.inline ?? 1;
+  const minVersion = mod.minFormatVersion ?? 1;
+  if (formatVersion < minVersion) {
+    diag.error("E_FORMAT_VERSION",
+      `Diagram type "${mod.type}" requires \`meta.inline: ${minVersion}\`; this document uses version ${formatVersion}`,
+      loaded.meta.typeRange);
+    return { diagnostics: diag.items };
+  }
+
+  // Stage 4 & 5: Build domain model and read layout settings
   const model = mod.buildModel(loaded);
-  const direction = readLayoutOptions(loaded);
+  const settings = readLayoutSettings(loaded, mod.defaultDirection);
   if (!model || diag.hasErrors()) return { diagnostics: diag.items };
 
-  // Stage 5 & 6: Render scene and serialise to SVG
+  // Stage 6 & 7: Render scene and serialise to SVG
   try {
     const scene = await mod.toScene(model, {
       measurer: opts.measurer ?? new ApproxTextMeasurer(),
       layout: opts.layout ?? (sharedElk ??= new ElkLayoutEngine()),
-      direction,
+      direction: settings.direction,
+      parentChildLayout: settings.parentChildLayout,
     });
     const styledScene = applyStyles(scene, loaded);
     return { svg: renderSvg(styledScene), scene: styledScene, diagnostics: diag.items };

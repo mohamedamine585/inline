@@ -22,6 +22,17 @@ export interface SceneRect {
   style: SceneStyle;
 }
 
+export interface SceneEllipse {
+  kind: 'ellipse';
+  id: string;
+  sourceId?: string;
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+  style: SceneStyle;
+}
+
 export interface SceneText {
   kind: 'text';
   id: string;
@@ -51,7 +62,7 @@ export interface SceneGroup {
   children: SceneNode[];
 }
 
-export type SceneNode = SceneRect | SceneText | ScenePath | SceneGroup;
+export type SceneNode = SceneRect | SceneEllipse | SceneText | ScenePath | SceneGroup;
 
 export interface SceneGraph {
   version: 1;

@@ -50,13 +50,24 @@ interface Base {
     sourceId?: string;
     style: Style;
 }
-/** A rectangle primitive — used for class boxes and dividers. */
+/** A rectangle primitive — used for class boxes, dividers, and activity shapes. */
 interface RectNode extends Base {
     kind: "rect";
     x: number;
     y: number;
     width: number;
     height: number;
+}
+/**
+ * An ellipse primitive — used for UML use case nodes.
+ * `cx`/`cy` are the center coordinates and `rx`/`ry` the two radii.
+ */
+interface EllipseNode extends Base {
+    kind: "ellipse";
+    cx: number;
+    cy: number;
+    rx: number;
+    ry: number;
 }
 /**
  * A single line of text.
@@ -99,7 +110,7 @@ interface GroupNode {
     children: SceneNode[];
 }
 /** Discriminated union of all renderable scene node types. */
-type SceneNode = RectNode | TextNode | PathNode | GroupNode;
+type SceneNode = RectNode | EllipseNode | TextNode | PathNode | GroupNode;
 /**
  * The root of the diagram's scene graph.
  * Fully serializable to JSON — no class instances, no circular refs.
@@ -241,6 +252,18 @@ interface LayoutNode {
     id: string;
     width: number;
     height: number;
+    /**
+     * Optional nested nodes. When present, the layout engine treats this node as
+     * a compound (hierarchical) container: it computes the container size from
+     * its children plus padding and lays the children out inside it.
+     */
+    children?: LayoutNode[];
+    /**
+     * Optional per-node layout options passed through to the layout engine,
+     * e.g. `{ "elk.partition": "0" }` or `{ "elk.padding": "[top=40]" }`.
+     * Keys are backend-specific and ignored by backends that do not understand them.
+     */
+    layoutOptions?: Record<string, string>;
 }
 /**
  * A directed edge submitted to the layout engine.
@@ -321,7 +344,7 @@ interface SourceContext {
  * All diagram metadata lives here — the type selector, format version, and title.
  */
 interface InlineMeta {
-    /** Format version (`meta.inline`), if present. Should be `1`. */
+    /** Format version (`meta.inline`), if present. Supported: `1` and `2`. */
     inline?: number;
     /** Diagram type key (e.g. `"class"`). Used to look up the diagram module. */
     type: string;
@@ -355,6 +378,14 @@ interface DiagramEnv {
     measurer: TextMeasurer;
     layout: LayoutEngine;
     direction: Direction;
+    /**
+     * Orientation of parent → child hierarchy edges (`layout.parent-child-layout`).
+     * Diagram modules that reverse hierarchy edges (class/use case
+     * generalizations) compare it with `direction`: when both match, the parent
+     * is submitted first; when they are opposite on the same axis, the child is
+     * submitted first so the parent stays on the requested side.
+     */
+    parentChildLayout: Direction;
 }
 /**
  * Contract every diagram type must implement.
@@ -375,6 +406,18 @@ interface DiagramEnv {
 interface DiagramModule<M> {
     /** Unique type key matching `meta.type` in the YAML file. */
     type: string;
+    /**
+     * Minimum `meta.inline` format version required by this diagram type.
+     * Defaults to `1`. Version 2 diagram types (such as `usecase`) set this to
+     * `2` so older documents fail with a clear, source-mapped diagnostic.
+     */
+    minFormatVersion?: number;
+    /**
+     * Direction to use when the document omits `layout.direction`.
+     * Defaults to `"TB"`. Diagram types with an inherent reading direction
+     * (for example use case diagrams) can choose another default.
+     */
+    defaultDirection?: Direction;
     /**
      * Parses the raw `model` YAML node into a typed domain model.
      * Should record all validation errors/warnings via `loaded.ctx.diag`.
@@ -397,7 +440,7 @@ interface DiagramModule<M> {
  * 3. Unknown top-level keys emit `W_UNKNOWN_SECTION` warnings.
  * 4. `meta` and `model` sections must both be present.
  * 5. `meta.type` must be a non-empty string.
- * 6. `meta.inline` version must be `1` (warns otherwise).
+ * 6. `meta.inline` version must be `1` or `2` (warns otherwise).
  *
  * @param text - Raw UTF-8 contents of the `.inline.yml` file.
  * @param diag - Diagnostics collector to receive errors and warnings.
@@ -412,6 +455,36 @@ interface DiagramModule<M> {
  */
 declare function loadInline(text: string, diag: Diagnostics): LoadedInline | null;
 
+/**
+ * Registers a new diagram module with the engine.
+ *
+ * Call this before the first `render()` to make the module available globally.
+ * If a module with the same `type` is already registered, it is replaced.
+ *
+ * This is the primary extension point for adding custom diagram types
+ * without forking the engine package.
+ *
+ * @param mod - Any object implementing `DiagramModule<M>`.
+ *
+ * @example
+ * ```ts
+ * import { registerModule } from "@inline/engine";
+ * import { sequenceModule } from "./my-sequence-diagram";
+ *
+ * registerModule(sequenceModule); // now `meta.type: sequence` works
+ * ```
+ */
+declare function registerModule<M>(mod: DiagramModule<M>): void;
+/**
+ * Returns the type keys of all currently registered diagram modules.
+ * Useful for building error messages or capability-discovery UIs.
+ *
+ * @example
+ * ```ts
+ * console.log(listModuleTypes()); // ["class", "activity", "usecase"]
+ * ```
+ */
+declare function listModuleTypes(): string[];
 /**
  * Options accepted by the top-level `render()` function.
  * Both fields are optional — sensible defaults are used when omitted.
@@ -450,15 +523,18 @@ interface RenderResult {
  *    source-mapped diagnostics.
  * 2. **Module lookup** — `meta.type` is resolved against the `modules` registry.
  *    Unknown types produce `E_UNKNOWN_TYPE` with a list of available types.
- * 3. **Build model** — `mod.buildModel()` validates and parses the `model` section
+ * 3. **Version check** — the document's `meta.inline` must meet the module's
+ *    `minFormatVersion` (version 2 is required for use case diagrams).
+ * 4. **Build model** — `mod.buildModel()` validates and parses the `model` section
  *    into a diagram-specific domain model.
- * 4. **Read layout options** — `readLayoutOptions()` reads `layout.direction`.
- * 5. **Render scene** — `mod.toScene()` measures text, runs ELK layout, and
+ * 5. **Read layout options** — `readLayoutOptions()` reads `layout.direction`,
+ *    falling back to the module's `defaultDirection`.
+ * 6. **Render scene** — `mod.toScene()` measures text, runs ELK layout, and
  *    assembles a serializable `SceneGraph`.
- * 6. **Serialize SVG** — `renderSvg()` converts the scene graph to an SVG string.
+ * 7. **Serialize SVG** — `renderSvg()` converts the scene graph to an SVG string.
  *
  * **Error vs warning behaviour:**
- * - *Errors* in stages 1–4 cause early return with just `diagnostics` and no SVG.
+ * - *Errors* in stages 1–5 cause early return with just `diagnostics` and no SVG.
  * - *Warnings* (e.g. `W_IMPLICIT_CLASS`, `W_IMPLICIT_NODE`) are non-blocking —
  *   rendering continues and both SVG and warnings are returned.
  * - Layout/serialization exceptions are caught and reported as `E_LAYOUT_FAILED`.
@@ -499,4 +575,4 @@ declare function render(source: string, opts?: RenderOptions): Promise<RenderRes
  */
 declare function renderSvg(scene: SceneGraph): string;
 
-export { type Diagnostic, type DiagramModule, type SceneGraph, type SceneNode, formatDiagnostic, loadInline, render, renderSvg };
+export { type Diagnostic, type DiagramModule, type EllipseNode, type SceneGraph, type SceneNode, formatDiagnostic, listModuleTypes, loadInline, registerModule, render, renderSvg };

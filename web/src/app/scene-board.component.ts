@@ -16,7 +16,7 @@ import {
   type DiagramNodeView,
   type NodeLabelEdit,
 } from './diagram-node.component';
-import type { SceneGraph, SceneGroup, SceneNode, ScenePath, SceneText } from './scene-types';
+import type { SceneGraph, SceneEllipse, SceneGroup, SceneNode, ScenePath, SceneText } from './scene-types';
 
 interface Point {
   x: number;
@@ -200,12 +200,22 @@ export class SceneBoardComponent implements OnChanges, AfterViewInit, OnDestroy 
 
   private toBoardNode(group: SceneGroup): DiagramNodeView | null {
     const rect = group.children.find((child): child is Extract<SceneNode, { kind: 'rect' }> => child.kind === 'rect');
+    const ellipse = group.children.find((child): child is SceneEllipse => child.kind === 'ellipse');
     const shape = group.children.find((child): child is ScenePath => child.kind === 'path' && child.id.endsWith(':diamond'));
-    const bounds = rect
-      ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
-      : shape
-        ? this.pathBounds(shape)
-        : null;
+    const bounds = ellipse
+      ? {
+          x: ellipse.cx - ellipse.rx,
+          y: ellipse.cy - ellipse.ry,
+          width: ellipse.rx * 2,
+          height: ellipse.ry * 2,
+        }
+      : group.role === 'actor'
+        ? this.childrenBounds(group)
+        : rect
+          ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+          : shape
+            ? this.pathBounds(shape)
+            : null;
     if (!bounds) return null;
 
     const texts = group.children.filter((child): child is SceneText => child.kind === 'text');
@@ -244,7 +254,7 @@ export class SceneBoardComponent implements OnChanges, AfterViewInit, OnDestroy 
           strokeWidth: divider.style.strokeWidth ?? 1,
         }] : [];
       });
-    const style = rect?.style ?? shape?.style ?? texts[0]?.style ?? {};
+    const style = ellipse?.style ?? rect?.style ?? shape?.style ?? texts[0]?.style ?? {};
     const dot = group.children.find(
       (child): child is Extract<SceneNode, { kind: 'rect' }> => child.kind === 'rect' && child.id.endsWith(':dot'),
     );
@@ -259,6 +269,7 @@ export class SceneBoardComponent implements OnChanges, AfterViewInit, OnDestroy 
       id: group.id,
       sourceId: group.sourceId ?? group.id,
       role: group.role ?? 'action',
+      shape: ellipse ? 'ellipse' : 'rect',
       ...bounds,
       title,
       stereotype,
@@ -363,6 +374,37 @@ export class SceneBoardComponent implements OnChanges, AfterViewInit, OnDestroy 
     if (anchor === 'middle') return 'translate(-50%, -80%)';
     if (anchor === 'end') return 'translate(-100%, -80%)';
     return 'translateY(-80%)';
+  }
+
+  private childrenBounds(group: SceneGroup): { x: number; y: number; width: number; height: number } | null {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    const add = (x1: number, y1: number, x2: number, y2: number): void => {
+      minX = Math.min(minX, x1);
+      minY = Math.min(minY, y1);
+      maxX = Math.max(maxX, x2);
+      maxY = Math.max(maxY, y2);
+    };
+
+    for (const child of group.children) {
+      if (child.kind === 'rect') {
+        add(child.x, child.y, child.x + child.width, child.y + child.height);
+      } else if (child.kind === 'ellipse') {
+        add(child.cx - child.rx, child.cy - child.ry, child.cx + child.rx, child.cy + child.ry);
+      } else if (child.kind === 'path') {
+        for (const point of child.points) add(point.x, point.y, point.x, point.y);
+      } else if (child.kind === 'text') {
+        const fontSize = child.style.fontSize ?? 14;
+        const width = child.text.length * fontSize * 0.6;
+        const anchor = child.style.textAnchor ?? 'start';
+        const left = anchor === 'middle' ? child.x - width / 2 : anchor === 'end' ? child.x - width : child.x;
+        add(left, child.y - fontSize, left + width, child.y + fontSize * 0.3);
+      }
+    }
+    if (!Number.isFinite(minX)) return null;
+    return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
   }
 
   private pathBounds(path: ScenePath): { x: number; y: number; width: number; height: number } {

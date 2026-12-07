@@ -125,6 +125,17 @@ function sceneNode(value: unknown, budget: { count: number }, depth = 0): SceneN
         text: stringValue(node['text'], 'text content', 10000),
         style: style!,
       };
+    case 'ellipse':
+      return {
+        kind: 'ellipse',
+        id,
+        sourceId,
+        cx: numberValue(node['cx'], 'ellipse cx'),
+        cy: numberValue(node['cy'], 'ellipse cy'),
+        rx: numberValue(node['rx'], 'ellipse rx', 0),
+        ry: numberValue(node['ry'], 'ellipse ry', 0),
+        style: style!,
+      };
     case 'path': {
       if (!Array.isArray(node['points']) || node['points'].length > MAX_SCENE_NODES) {
         throw new BadRequestException('Path points must be a bounded array');

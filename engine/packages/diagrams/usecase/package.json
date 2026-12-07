@@ -1,0 +1,8 @@
+{
+  "name": "@inline/diagram-usecase",
+  "version": "0.0.1",
+  "type": "module",
+  "private": "true",
+  "exports": "./src/index.ts",
+  "dependencies": { "@inline/core": "*", "@inline/parser": "*", "@inline/layout": "*" }
+}

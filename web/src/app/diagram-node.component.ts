@@ -4,6 +4,7 @@ export interface DiagramNodeView {
   id: string;
   sourceId: string;
   role: string;
+  shape: 'rect' | 'ellipse';
   x: number;
   y: number;
   width: number;

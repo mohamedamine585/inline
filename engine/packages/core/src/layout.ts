@@ -35,7 +35,23 @@ export interface LayoutLabel {
 }
 
 /** A node submitted to the layout engine. Width and height must be pre-measured. */
-export interface LayoutNode { id: string; width: number; height: number }
+export interface LayoutNode {
+  id: string;
+  width: number;
+  height: number;
+  /**
+   * Optional nested nodes. When present, the layout engine treats this node as
+   * a compound (hierarchical) container: it computes the container size from
+   * its children plus padding and lays the children out inside it.
+   */
+  children?: LayoutNode[];
+  /**
+   * Optional per-node layout options passed through to the layout engine,
+   * e.g. `{ "elk.partition": "0" }` or `{ "elk.padding": "[top=40]" }`.
+   * Keys are backend-specific and ignored by backends that do not understand them.
+   */
+  layoutOptions?: Record<string, string>;
+}
 
 /**
  * A directed edge submitted to the layout engine.

@@ -19,7 +19,8 @@
       "@inline/engine":           ["../engine/src/index.ts"],
       "@inline/renderer-svg":     ["../renderer-svg/src/index.ts"],
       "@inline/diagram-class":    ["../diagrams/class/src/index.ts"],
-      "@inline/diagram-activity": ["../diagrams/activity/src/index.ts"]
+      "@inline/diagram-activity": ["../diagrams/activity/src/index.ts"],
+      "@inline/diagram-usecase":  ["../diagrams/usecase/src/index.ts"]
     }
   },
   "include": ["src"]

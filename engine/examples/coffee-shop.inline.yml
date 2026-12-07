@@ -1,0 +1,33 @@
+meta:
+  inline: 2
+  type: usecase
+  title: Coffee Shop Ordering
+
+model:
+  system: Coffee Shop
+  actors:
+    - Person
+    - Customer
+    - Barista
+  usecases:
+    - Order coffee
+    - Customize drink
+    - Pay
+    - Prepare order
+    - Manage menu
+  components:
+    - Payment Gateway
+  relations:
+    - Customer --|> Person
+    - Barista --|> Person
+    - Customer -- Order coffee
+    - Customer -- Customize drink
+    - Customer -- Pay
+    - Barista -- Prepare order
+    - Barista -- Manage menu
+    - Order coffee ..> Pay : include
+    - Customize drink ..> Order coffee : extend
+    - Pay --> Payment Gateway
+
+layout:
+  direction: LR

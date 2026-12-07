@@ -1,0 +1,71 @@
+meta:
+  inline: 2
+  type: usecase
+  title: Authentication & Identity
+
+model:
+  system: Identity Service
+  actors:
+    - Guest
+    - Registered User
+    - Administrator
+    - Security Auditor
+    - Support Agent
+    - Mobile Client
+    - Service Account
+  usecases:
+    - Sign up
+    - Sign in
+    - Sign out
+    - Reset password
+    - Verify email
+    - Enable MFA
+    - Disable MFA
+    - Refresh session
+    - Review audit log
+    - Lock account
+    - Unlock account
+    - Impersonate user
+    - Rotate API key
+  components:
+    - Email Gateway
+    - Identity Provider
+    - SMS Gateway
+  relations:
+    - Guest --> Sign up
+    - Guest --> Sign in
+    - Registered User --> Sign in
+    - Registered User --> Sign out
+    - Registered User --> Reset password
+    - Registered User --> Enable MFA
+    - Registered User --> Disable MFA
+    - Registered User --> Refresh session
+    - Mobile Client --> Sign in
+    - Mobile Client --> Refresh session
+    - Administrator --> Review audit log
+    - Administrator --> Lock account
+    - Administrator --> Unlock account
+    - Administrator --> Impersonate user
+    - Administrator --> Rotate API key
+    - Security Auditor --> Review audit log
+    - Support Agent --> Unlock account
+    - Support Agent --> Impersonate user
+    - Service Account --> Rotate API key
+    - Administrator --|> Registered User
+    - Support Agent --|> Registered User
+    - Security Auditor --|> Registered User
+    - Mobile Client --|> Guest
+    - Sign up ..> Verify email : include
+    - Sign in ..> Verify email : include
+    - Sign in ..> Refresh session : include
+    - Reset password ..> Verify email : include
+    - Enable MFA ..> Verify email : include
+    - Sign in --> Identity Provider
+    - Sign up --> Email Gateway
+    - Reset password --> Email Gateway
+    - Enable MFA --> SMS Gateway
+    - Disable MFA --> Email Gateway
+
+layout:
+  direction: LR
+  parent-child-layout: LR

@@ -3,6 +3,9 @@
   "version": "0.0.1",
   "private": "true",
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./routing": "./src/routing.ts"
+  },
   "dependencies": { "@inline/core": "*", "elkjs": "^0.9.3" }
 }

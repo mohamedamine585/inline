@@ -20,6 +20,8 @@ export interface ClassEnv {
   measurer: TextMeasurer;
   layout: LayoutEngine;
   direction?: Direction;
+  /** Requested parent → child orientation (`layout.parent-child-layout`). */
+  parentChildLayout?: Direction;
 }
 
 /**
@@ -93,14 +95,18 @@ function edgeIds(model: ClassModel): string[] {
 
 /**
  * Returns `true` for relation kinds whose **layout** edge direction must be
- * reversed so that the parent (superclass/interface) is drawn above the child.
+ * reversed so that the parent (superclass/interface) is drawn before the child
+ * along the overall flow.
  *
- * **Background**: ELK's layered algorithm positions a source node above its
- * target. In UML, inheritance arrows point child → parent (`from` = child,
- * `to` = parent). To get parents on top, we submit the edge as parent → child
- * to ELK, then flip the route coordinates back when constructing the scene.
+ * **Background**: ELK's layered algorithm positions a source node before its
+ * target along `direction`. In UML, inheritance arrows point child → parent
+ * (`from` = child, `to` = parent). The parent must be the source when the
+ * requested hierarchy orientation (`parent-child-layout`) matches the overall
+ * direction; when they are opposite on the same axis the child stays the
+ * source and the parent is placed on the requested side anyway.
  */
-const isReversedForLayout = (r: Relation) => r.kind === "inheritance" || r.kind === "realization";
+const isReversedForLayout = (r: Relation, direction: Direction, parentChild: Direction) =>
+  (r.kind === "inheritance" || r.kind === "realization") && direction === parentChild;
 
 /**
  * Measures a label string and returns a label descriptor with padding
@@ -128,14 +134,16 @@ const labelBox = (text: string, style: Style, m: TextMeasurer) => {
  */
 export function toLayoutGraph(model: ClassModel, env: ClassEnv): LayoutGraph {
   const ids = edgeIds(model);
+  const direction = env.direction ?? "TB";
+  const parentChild = env.parentChildLayout ?? direction;
   return {
-    direction: env.direction ?? "TB",
+    direction,
     nodes: model.classes.map((c) => {
       const { w, h } = sizeOf(c, env.measurer);
       return { id: c.name, width: w, height: h };
     }),
     edges: model.relations.map((r, i) => {
-      const rev = isReversedForLayout(r);
+      const rev = isReversedForLayout(r, direction, parentChild);
       const id = `edge:${ids[i]}`;
       const labels = [];
       if (r.label) labels.push({ id: `${id}:label`, ...labelBox(r.label, theme.edgeLabel, env.measurer), placement: "center" as const });
@@ -220,12 +228,12 @@ function classGroup(c: ClassNode, b: PlacedBox): SceneNode {
  * @param layout - The full layout result providing routed paths and label boxes.
  * @returns A `GroupNode`, or `null` if the edge has no routing in the layout result.
  */
-function edgeGroup(r: Relation, relId: string, layout: LayoutResult): SceneNode | null {
+function edgeGroup(r: Relation, relId: string, layout: LayoutResult, reversed: boolean): SceneNode | null {
   const id = `edge:${relId}`;
   const routed = layout.edges[id];
   if (!routed) return null;
   const v = edgeVisual[r.kind];
-  const points = isReversedForLayout(r) ? [...routed.points].reverse() : routed.points;
+  const points = reversed ? [...routed.points].reverse() : routed.points;
 
   const children: SceneNode[] = [{
     kind: "path", id: `${id}:line`, sourceId: relId, points,
@@ -257,10 +265,15 @@ function edgeGroup(r: Relation, relId: string, layout: LayoutResult): SceneNode 
  * @param model - The class domain model.
  * @param layout - Computed layout result with node bounds and routed edges.
  */
-export function buildClassScene(model: ClassModel, layout: LayoutResult): SceneGraph {
+export function buildClassScene(
+  model: ClassModel,
+  layout: LayoutResult,
+  direction: Direction = "TB",
+  parentChildLayout: Direction = direction,
+): SceneGraph {
   const ids = edgeIds(model);
   const edges = model.relations
-    .map((r, i) => edgeGroup(r, ids[i]!, layout))
+    .map((r, i) => edgeGroup(r, ids[i]!, layout, isReversedForLayout(r, direction, parentChildLayout)))
     .filter((n): n is SceneNode => n !== null);
   const classes = model.classes.flatMap((c) => {
     const box = layout.nodes[c.name];
@@ -286,6 +299,8 @@ export function buildClassScene(model: ClassModel, layout: LayoutResult): SceneG
  * @returns A fully populated `SceneGraph` ready for SVG serialization.
  */
 export async function classModelToScene(model: ClassModel, env: ClassEnv): Promise<SceneGraph> {
+  const direction = env.direction ?? "TB";
+  const parentChildLayout = env.parentChildLayout ?? direction;
   const layout = await env.layout.layout(toLayoutGraph(model, env));
-  return buildClassScene(model, layout);
+  return buildClassScene(model, layout, direction, parentChildLayout);
 }

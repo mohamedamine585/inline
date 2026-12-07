@@ -30,4 +30,33 @@ describe("class vertical slice", () => {
     m.classes[0]!.methods = [{ text: "+ get(): List<T> & more" }];
     expect(renderSvg(await classModelToScene(m, env))).toContain("List&lt;T&gt; &amp; more");
   });
+
+  it("honours parent-child-layout for inheritance independently of direction", async () => {
+    const model = {
+      classes: [
+        { name: "Parent", attributes: [], methods: [] },
+        { name: "Child", attributes: [], methods: [] },
+      ],
+      relations: [{ from: "Child", to: "Parent", kind: "inheritance" as const }],
+    };
+    const classY = async (direction: "BT" | "TB", parentChildLayout: "BT" | "TB") => {
+      const result = await classModelToScene(model, { ...env, direction, parentChildLayout });
+      const y = (name: string) => {
+        const group = result.root.find((node) => node.id === `class:${name}`);
+        const rect = group?.kind === "group"
+          ? group.children.find((child) => child.kind === "rect")
+          : undefined;
+        return (rect as { y: number }).y;
+      };
+      return { parent: y("Parent"), child: y("Child") };
+    };
+
+    // Flow bottom → top keeps the parent below by default.
+    const flow = await classY("BT", "BT");
+    expect(flow.parent).toBeGreaterThan(flow.child);
+
+    // Explicit TB hierarchy flips it while the overall flow stays BT.
+    const opposed = await classY("BT", "TB");
+    expect(opposed.parent).toBeLessThan(opposed.child);
+  });
 });

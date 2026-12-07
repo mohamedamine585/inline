@@ -25,6 +25,7 @@
     "@inline/core": "*",
     "@inline/diagram-activity": "*",
     "@inline/diagram-class": "*",
+    "@inline/diagram-usecase": "*",
     "@inline/engine": "*",
     "@inline/layout": "*",
     "@inline/parser": "*",

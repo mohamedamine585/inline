@@ -6,6 +6,10 @@
   [class.start-node]="node.role === 'start'"
   [class.end-node]="node.role === 'end'"
   [class.fork-node]="node.role === 'fork' || node.role === 'join'"
+  [class.usecase-node]="node.role === 'usecase'"
+  [class.actor-node]="node.role === 'actor'"
+  [class.system-node]="node.role === 'system'"
+  [class.component-node]="node.role === 'component'"
   [class.is-selected]="selected"
   [style.--node-stroke]="node.stroke"
   [style.--node-fill]="node.fill"
@@ -14,7 +18,7 @@
   [style.borderColor]="node.stroke"
   [style.borderWidth.px]="node.strokeWidth"
   [style.borderStyle]="node.strokeWidth > 0 ? 'solid' : 'none'"
-  [style.borderRadius.px]="node.radius"
+  [style.borderRadius]="node.shape === 'ellipse' ? '50%' : node.radius + 'px'"
   (click)="selectNode($event)"
 >
   @if (node.role === 'class') {
@@ -66,6 +70,16 @@
   } @else if (node.role === 'end') {
     @if (node.endDot; as dot) {
       <span class="end-node-center" [style.width.px]="dot.width" [style.height.px]="dot.height" [style.borderRadius.px]="dot.radius" [style.backgroundColor]="dot.fill"></span>
+    }
+  } @else if (node.role === 'usecase' || node.role === 'actor' || node.role === 'system' || node.role === 'component') {
+    @if (node.title; as title) {
+      @if (editingTarget === 'title') {
+        <input class="inline-edit" autofocus [value]="draft" [style.left.px]="title.x - node.x" [style.top.px]="title.y - node.y" [style.width.px]="node.role === 'system' ? 220 : node.width * .9" [style.transform]="anchorTransform(title.textAnchor)" [style.fontSize.px]="title.fontSize" (input)="updateDraft($event)" (keydown)="onEditKeydown($event)" (blur)="finishEdit()" (pointerdown)="$event.stopPropagation()">
+      } @else {
+        <div class="node-text activity-label" [style.left.px]="title.x - node.x" [style.top.px]="title.y - node.y" [style.transform]="anchorTransform(title.textAnchor)" [style.color]="title.fill" [style.fontSize.px]="title.fontSize" [style.fontFamily]="title.fontFamily" [style.fontWeight]="title.fontWeight" [style.fontStyle]="title.fontStyle" (dblclick)="beginEdit($event, 'title')">
+          {{ title.text }}
+        </div>
+      }
     }
   }
 </div>

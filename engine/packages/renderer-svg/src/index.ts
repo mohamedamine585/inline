@@ -114,6 +114,8 @@ function renderNode(n: SceneNode, ind: string): string {
       const r = n.style.radius ? ` rx="${n.style.radius}"` : "";
       return `${ind}<rect x="${num(n.x)}" y="${num(n.y)}" width="${num(n.width)}" height="${num(n.height)}"${r} ${styleAttrs(n.style, false)}${src}/>`;
     }
+    case "ellipse":
+      return `${ind}<ellipse cx="${num(n.cx)}" cy="${num(n.cy)}" rx="${num(n.rx)}" ry="${num(n.ry)}" ${styleAttrs(n.style, false)}${src}/>`;
     case "text":
       return `${ind}<text x="${num(n.x)}" y="${num(n.y)}" ${styleAttrs(n.style, true)}${src}>${esc(n.text)}</text>`;
     case "path": {
