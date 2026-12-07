@@ -1,0 +1,11 @@
+**/node_modules
+.git
+.env
+.env.*
+web/.angular
+web/dist
+app/dist
+app/.env
+app/.env.*
+auth-server/.env
+auth-server/.env.*

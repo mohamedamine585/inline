@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, MaxLength, Min, MinLength } from 'class-validator';
 
 export class GenerateDto {
   @IsString()
@@ -13,4 +13,9 @@ export class GenerateDto {
   @IsString()
   @MaxLength(30_000)
   currentSource?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  currentVersion?: number;
 }

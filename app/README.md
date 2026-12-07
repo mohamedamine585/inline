@@ -42,6 +42,53 @@ The generator supports Inline class and activity diagrams. Requests for other
 formats or unrelated tasks receive a concise out-of-scope response and leave the
 current diagram source unchanged.
 
+## Authentication and saved conversations
+
+The email magic-link service is a separate NestJS application in `auth-server/`.
+It verifies email addresses, stores auth users/credentials/audit events in
+`auth_db`, and creates revocable sessions in the Inline API database
+(`inline_db`). The API persists conversation sessions, messages, activity/IP
+audits, token usage, and immutable script versions.
+
+The API creates and updates its PostgreSQL tables when it starts.
+
+The Angular client provides email sign-in, conversation switching, saved
+script-version loading, conversation deletion, and lifetime account usage.
+Guests can generate up to three diagrams per IP address; signed-in users are
+not subject to this guest limit. Out-of-scope prompts and failed generations
+do not consume it. The API also exposes:
+
+- `GET/POST /api/sessions`, `GET /api/sessions/usage`,
+  `GET /api/sessions/profile`, `PATCH /api/sessions/profile`,
+  `GET /api/sessions/history?q=term&page=1&pageSize=10`,
+  `DELETE /api/sessions`, `GET/PATCH/DELETE /api/sessions/:id`, and
+  `POST /api/sessions/:id/activate`
+- `GET/POST /api/sessions/:id/messages`
+- `GET/POST /api/sessions/:id/scripts` and
+  `GET /api/sessions/:id/scripts/:version`
+- `GET /api/sessions/:id/activity`
+- `GET /api/sessions/:id/token-consumption`
+- `POST /auth/request-link`, `POST /auth/verify`, `GET /auth/me`, and
+  `POST /auth/logout`
+
+For a complete local stack, copy the root `.env.example` to `.env`, set the
+Gemini key and SMTP settings, then run:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:4001`. The Compose database creates separate `inline_db`
+and `auth_db` databases. The default database password and insecure-cookie
+setting are for local development only. In production, set a strong
+`POSTGRES_PASSWORD`, configure SMTP, serve the web app over HTTPS and set
+`COOKIE_SECURE=true`. Set `TRUST_PROXY_HOPS` only to the number of trusted
+reverse proxies in front of the API.
+
+`npm start --prefix web` runs Angular on port 4001 and uses its dev proxy to the
+API (3001) and auth service (3002). Start the API and auth service separately
+with their respective npm scripts when not using Compose.
+
 ## Compile and run the project
 
 ```bash

@@ -5,11 +5,19 @@ export type GenerateResult = {
     yaml: string;
     diagnostics: RenderDiagnostic[];
     attempts: number;
+    tokenUsage: TokenUsage;
 } | {
     outcome: 'out_of_scope';
     message: string;
     attempts: number;
+    tokenUsage: TokenUsage;
 };
+export interface TokenUsage {
+    model: string;
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+}
 export declare function outOfScopeMessage(text: string): string | undefined;
 export declare function generationRequest(prompt: string, currentSource?: string, repair?: {
     previousYaml: string;

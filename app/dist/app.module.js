@@ -12,13 +12,17 @@ const config_1 = require("@nestjs/config");
 const render_module_1 = require("./render/render.module");
 const generate_module_1 = require("./generate/generate.module");
 const health_controller_1 = require("./health/health.controller");
+const database_module_1 = require("./database/database.module");
+const sessions_module_1 = require("./sessions/sessions.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            config_1.ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env.local', '.env'] }),
+            config_1.ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env.local', '.env', '../.env'] }),
+            database_module_1.DatabaseModule,
+            sessions_module_1.SessionsModule,
             render_module_1.RenderModule,
             generate_module_1.GenerateModule,
         ],

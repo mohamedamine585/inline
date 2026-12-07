@@ -2,3 +2,5 @@
 **/dist
 **/build
 /app/.env.local
+/.env
+/auth-server/.env

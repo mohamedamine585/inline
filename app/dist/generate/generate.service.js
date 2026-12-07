@@ -62,6 +62,12 @@ let GenerateService = class GenerateService {
         }
         let yaml = '';
         let diagnostics = [];
+        const tokenUsage = {
+            model: this.model,
+            inputTokens: 0,
+            outputTokens: 0,
+            totalTokens: 0,
+        };
         for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             const request = generationRequest(prompt, currentSource, attempt === 1 ? undefined : { previousYaml: yaml, diagnostics });
             const response = await this.client.models.generateContent({
@@ -77,19 +83,22 @@ let GenerateService = class GenerateService {
             if (!text) {
                 throw new common_1.BadGatewayException('Gemini returned an empty response.');
             }
+            tokenUsage.inputTokens += response.usageMetadata?.promptTokenCount ?? 0;
+            tokenUsage.outputTokens += response.usageMetadata?.candidatesTokenCount ?? 0;
+            tokenUsage.totalTokens += response.usageMetadata?.totalTokenCount ?? 0;
             if (attempt === 1) {
                 const message = outOfScopeMessage(text);
                 if (message)
-                    return { outcome: 'out_of_scope', message, attempts: attempt };
+                    return { outcome: 'out_of_scope', message, attempts: attempt, tokenUsage };
             }
             yaml = this.extractYaml(text);
             ({ diagnostics } = await this.renderer.render(yaml));
             const errors = diagnostics.filter((diagnostic) => diagnostic.severity === 'error');
             if (errors.length === 0) {
-                return { outcome: 'diagram', yaml, diagnostics, attempts: attempt };
+                return { outcome: 'diagram', yaml, diagnostics, attempts: attempt, tokenUsage };
             }
         }
-        return { outcome: 'diagram', yaml, diagnostics, attempts: MAX_ATTEMPTS };
+        return { outcome: 'diagram', yaml, diagnostics, attempts: MAX_ATTEMPTS, tokenUsage };
     }
     extractYaml(text) {
         const fenced = text.match(/```(?:ya?ml)?\s*([\s\S]*?)```/);

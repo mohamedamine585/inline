@@ -1,4 +1,44 @@
 <div class="workspace">
+  @if (showAuthDialog) {
+    <div class="auth-backdrop" (click)="closeAuthDialog()">
+      <section
+        class="auth-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-title"
+        (click)="$event.stopPropagation()"
+      >
+        <button class="auth-close" type="button" aria-label="Close sign-in" (click)="closeAuthDialog()">×</button>
+        <div class="panel-kicker">INLINE ACCOUNT</div>
+        <h2 id="auth-title">{{ signedInEmail ? 'You are signed in' : 'Sign in with email' }}</h2>
+        @if (signedInEmail) {
+          <p>Signed in as <strong>{{ signedInEmail }}</strong>.</p>
+          <button class="auth-submit" type="button" (click)="signOut()">Sign out</button>
+        } @else {
+          <p>We’ll email you a secure link to verify your address and sign in.</p>
+          <label for="auth-email">Email address</label>
+          <input
+            id="auth-email"
+            type="email"
+            autocomplete="email"
+            [(ngModel)]="authEmail"
+            placeholder="you@example.com"
+          />
+          <button
+            class="auth-submit"
+            type="button"
+            [disabled]="authBusy || !authEmail.trim()"
+            (click)="requestSignInLink()"
+          >
+            {{ authBusy ? 'Sending…' : 'Email me a sign-in link' }}
+          </button>
+        }
+        @if (authFeedback) {
+          <p class="auth-feedback" role="status">{{ authFeedback }}</p>
+        }
+      </section>
+    </div>
+  }
   <aside class="sidebar">
     <a class="brand" href="#" aria-label="Inline home" (click)="$event.preventDefault(); startNew()">
       <span class="brand-mark" aria-hidden="true">
@@ -16,12 +56,12 @@
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </svg>
-      New diagram
+      New project
       <span class="shortcut">⌘ K</span>
     </button>
 
     <div class="sidebar-label">WORKSPACE</div>
-    <button class="nav-item active" type="button" (click)="startNew()">
+    <button class="nav-item" type="button" [class.active]="currentPage === 'studio'" (click)="navigateTo('studio')">
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <rect x="3" y="3" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.5" />
         <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.5" />
@@ -41,14 +81,59 @@
       <span>Activity diagram</span>
     </button>
 
+    <div class="sidebar-label recent-label">ACCOUNT</div>
+    <button class="nav-item" type="button" [class.active]="currentPage === 'profile'" (click)="navigateTo('profile')">
+      <span class="avatar account-nav-avatar">{{ (displayName || signedInEmail || 'G').charAt(0).toUpperCase() }}</span>
+      Profile
+    </button>
+    <button class="nav-item" type="button" [class.active]="currentPage === 'settings'" (click)="navigateTo('settings')">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5" />
+        <path d="m8.8 2.8.4-1h1.6l.4 1 1.2.5 1-.4 1.1 1.1-.4 1 .5 1.2 1 .4v1.6l-1 .4-.5 1.2.4 1-1.1 1.1-1-.4-1.2.5-.4 1H9.2l-.4-1-1.2-.5-1 .4-1.1-1.1.4-1-.5-1.2-1-.4V7.6l1-.4.5-1.2-.4-1 1.1-1.1 1 .4 1.2-.5Z" transform="translate(0 1)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+      </svg>
+      Settings
+    </button>
+
+    @if (conversations.length > 0) {
+      <div class="sidebar-label recent-label">RECENT CONVERSATIONS</div>
+      <div class="conversation-list">
+        @for (conversation of conversations; track conversation.id) {
+          <div class="conversation-row">
+            <button
+              class="conversation-item"
+              type="button"
+              [class.conversation-selected]="conversation.id === currentSessionId"
+              (click)="selectConversation(conversation)"
+              [title]="conversation.title"
+            >
+              <span class="conversation-dot" aria-hidden="true"></span>
+              <span>{{ conversation.title }}</span>
+            </button>
+            <button
+              class="conversation-delete"
+              type="button"
+              [disabled]="isDeletingConversations"
+              [attr.aria-label]="'Delete ' + conversation.title"
+              [title]="'Delete ' + conversation.title"
+              (click)="deleteConversation(conversation, $event)"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 6h11m-9.5 0 .7 10h6.6l.7-10M8 6V4h4v2m-3 3v4m2-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        }
+      </div>
+    }
+
     <div class="sidebar-spacer"></div>
     <div class="sidebar-footer">
-      <div class="avatar">I</div>
-      <div class="account-copy">
-        <strong>Inline workspace</strong>
-        <span>Diagram studio</span>
-      </div>
-      <button class="icon-button footer-menu" type="button" aria-label="Workspace options">
+      <button class="profile-trigger" type="button" (click)="navigateTo('profile')">
+        <span class="avatar">{{ (displayName || signedInEmail || 'G').charAt(0).toUpperCase() }}</span>
+        <span class="account-copy">
+          <strong>{{ displayName || 'Guest workspace' }}</strong>
+          <span>Profile and usage</span>
+        </span>
         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <circle cx="4" cy="10" r="1.3" /><circle cx="10" cy="10" r="1.3" /><circle cx="16" cy="10" r="1.3" />
         </svg>
@@ -59,8 +144,22 @@
   <main class="main-area">
     <header class="topbar">
       <div class="mobile-brand"><span class="brand-mark">i</span> inline</div>
-      <div class="breadcrumb"><span>Workspace</span><span class="crumb-divider">/</span><strong>Diagram studio</strong></div>
+      <div class="breadcrumb">
+        <span>{{ currentPage === 'studio' ? 'Workspace' : 'Account' }}</span>
+        <span class="crumb-divider">/</span>
+        <strong>{{ currentPage === 'studio' ? 'Diagram studio' : currentPage === 'profile' ? 'Profile' : 'Settings' }}</strong>
+      </div>
       <div class="topbar-actions">
+        <div class="mobile-page-links" aria-label="Page navigation">
+          <button class="mobile-page-link" type="button" (click)="navigateTo('studio')">Studio</button>
+          <button class="mobile-page-link" type="button" (click)="navigateTo('profile')">Profile</button>
+          <button class="mobile-page-link" type="button" (click)="navigateTo('settings')">Settings</button>
+        </div>
+        @if (signedInEmail) {
+          <button class="auth-button" type="button" (click)="openAuthDialog()">{{ signedInEmail }}</button>
+        } @else {
+          <button class="auth-button" type="button" (click)="openAuthDialog()">Sign in</button>
+        }
         <button class="icon-button help-button" type="button" aria-label="Help">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5" />
@@ -71,6 +170,7 @@
       </div>
     </header>
 
+    @if (currentPage === 'studio') {
     <div class="studio-layout" [style.--panel-width]="panelWidth + '%'">
       <section class="conversation">
         <div class="conversation-scroll">
@@ -237,18 +337,57 @@
             <div class="source-editor">
               <div class="editor-toolbar">
                 <span><span class="file-dot"></span> diagram.inline.yml</span>
-                <span class="format-label">YAML</span>
+                <div class="editor-toolbar-actions">
+                  <span class="format-label">YAML</span>
+                  <button
+                    class="save-version-button"
+                    type="button"
+                    [disabled]="!currentSessionId || isSavingScript"
+                    (click)="saveScriptVersion()"
+                  >
+                    {{ isSavingScript ? 'Saving…' : 'Save version' }}
+                  </button>
+                </div>
               </div>
-              <textarea
-                [ngModel]="source"
-                (ngModelChange)="onSourceChange($event)"
-                class="code-editor"
-                spellcheck="false"
-                aria-label="Edit Inline YAML source"
-              ></textarea>
-              <div class="editor-footer">
-                <span>Inline YAML</span>
-                <span>{{ source.split('\n').length }} lines</span>
+              <div class="source-editor-body">
+                <nav class="source-file-tree" aria-label="Source file versions">
+                  <div class="source-tree-heading">FILES</div>
+                  <div class="source-tree-file">
+                    <span class="file-dot" aria-hidden="true"></span>
+                    <span>diagram.inline.yml</span>
+                  </div>
+                  <div class="source-version-list" role="group" aria-label="Saved versions">
+                    @for (script of scriptVersions; track script.id; let index = $index) {
+                      <button
+                        type="button"
+                        class="source-version-item"
+                        [class.source-version-selected]="selectedScriptVersion === script.version"
+                        [attr.aria-current]="selectedScriptVersion === script.version ? 'true' : null"
+                        (click)="loadScriptVersion(script.version)"
+                        [title]="script.prompt"
+                      >
+                        <span class="source-tree-branch" aria-hidden="true"></span>
+                        <span class="source-version-name">diagram.inline.yml_V{{ script.version }}</span>
+                        @if (index === 0) { <span class="source-version-latest">LATEST</span> }
+                      </button>
+                    } @empty {
+                      <div class="source-tree-empty-note">No saved versions</div>
+                    }
+                  </div>
+                </nav>
+                <div class="source-document">
+                  <textarea
+                    [ngModel]="source"
+                    (ngModelChange)="onSourceChange($event)"
+                    class="code-editor"
+                    spellcheck="false"
+                    aria-label="Edit Inline YAML source"
+                  ></textarea>
+                  <div class="editor-footer">
+                    <span>Inline YAML</span>
+                    <span>{{ source.split('\n').length }} lines</span>
+                  </div>
+                </div>
               </div>
             </div>
           }
@@ -285,5 +424,178 @@
         </div>
       </aside>
     </div>
+    } @else if (currentPage === 'profile') {
+      <section class="account-page" aria-labelledby="profile-title">
+        <header class="account-page-header">
+          <div class="panel-kicker">ACCOUNT</div>
+          <h1 id="profile-title">Profile and usage</h1>
+          <p>Manage your profile and review your Inline activity.</p>
+        </header>
+
+        <div class="account-card profile-card">
+          <h2>Profile</h2>
+          @if (signedInEmail) {
+            <div class="profile-email">
+              <span>Email</span>
+              <strong>{{ signedInEmail }}</strong>
+            </div>
+            <label class="profile-name-label" for="profile-name">Username</label>
+            <div class="profile-name-editor">
+              <input
+                id="profile-name"
+                type="text"
+                maxlength="32"
+                autocomplete="nickname"
+                [(ngModel)]="displayName"
+                (keydown.enter)="saveProfile()"
+              />
+              <button
+                type="button"
+                [disabled]="isSavingProfile || !displayName.trim()"
+                (click)="saveProfile()"
+              >{{ isSavingProfile ? 'Saving…' : 'Save' }}</button>
+            </div>
+          } @else {
+            <p class="profile-guest-copy">You’re using Inline as a guest. Sign in to keep conversations with your account.</p>
+            <button class="auth-submit" type="button" (click)="openAuthDialog()">Sign in</button>
+          }
+        </div>
+
+        <div class="account-card">
+          <h2>Lifetime usage</h2>
+          @if (isLoadingUsage) {
+            <p class="profile-loading">Loading usage…</p>
+          } @else if (profileUsage) {
+            <div class="usage-grid">
+              <div class="usage-stat">
+                <span>Conversations</span>
+                <strong>{{ formatUsage(profileUsage.conversation_count) }}</strong>
+              </div>
+              <div class="usage-stat">
+                <span>Diagrams generated</span>
+                <strong>{{ formatUsage(profileUsage.diagrams_generated) }}</strong>
+              </div>
+              <div class="usage-stat">
+                <span>Input tokens</span>
+                <strong>{{ formatUsage(profileUsage.input_tokens) }}</strong>
+              </div>
+              <div class="usage-stat">
+                <span>Output tokens</span>
+                <strong>{{ formatUsage(profileUsage.output_tokens) }}</strong>
+              </div>
+              <div class="usage-stat usage-total">
+                <span>Total tokens</span>
+                <strong>{{ formatUsage(profileUsage.total_tokens) }}</strong>
+              </div>
+            </div>
+            @if (!profileUsage.signed_in && profileUsage.guest_diagram_limit !== null) {
+              <p class="guest-usage-note">
+                Guest limit: {{ profileUsage.guest_diagrams_used }} of
+                {{ profileUsage.guest_diagram_limit }} diagrams used for this IP address.
+              </p>
+            }
+          }
+        </div>
+
+        @if (profileFeedback) {
+          <p class="auth-feedback account-feedback" role="alert">{{ profileFeedback }}</p>
+        }
+
+        <div class="account-card profile-history">
+          <div class="profile-history-heading">
+            <div>
+              <h2>Conversation history</h2>
+              <p>{{ historyTotal }} saved conversation{{ historyTotal === 1 ? '' : 's' }}</p>
+            </div>
+          </div>
+          <div class="history-search">
+            <input
+              type="search"
+              aria-label="Search conversation history"
+              placeholder="Search titles and messages"
+              [(ngModel)]="historySearch"
+              (keydown.enter)="searchConversationHistory()"
+            />
+            <button type="button" (click)="searchConversationHistory()">Search</button>
+          </div>
+          <div class="profile-conversation-list">
+            @if (isLoadingHistory) {
+              <p class="profile-no-conversations">Loading conversations…</p>
+            } @else {
+              @for (conversation of historyItems; track conversation.id) {
+                <div class="profile-conversation">
+                  <span [title]="conversation.title">{{ conversation.title }}</span>
+                  <button
+                    type="button"
+                    [disabled]="isDeletingConversations"
+                    [attr.aria-label]="'Delete ' + conversation.title"
+                    (click)="deleteConversation(conversation, $event)"
+                  >Delete</button>
+                </div>
+              } @empty {
+                <p class="profile-no-conversations">No matching conversations.</p>
+              }
+            }
+          </div>
+          <div class="history-pagination" aria-label="Conversation history pages">
+            <span>
+              @if (historyTotal > 0) {
+                Showing {{ (historyPage - 1) * historyPageSize + 1 }}–{{ historyRangeEnd }}
+              } @else {
+                Showing 0
+              }
+              of {{ historyTotal }}
+            </span>
+            <div>
+              <button
+                type="button"
+                [disabled]="isLoadingHistory || historyPage <= 1"
+                (click)="changeHistoryPage(-1)"
+              >Previous</button>
+              <button
+                type="button"
+                [disabled]="isLoadingHistory || historyPage * historyPageSize >= historyTotal"
+                (click)="changeHistoryPage(1)"
+              >Next</button>
+            </div>
+          </div>
+          <button
+            class="delete-all-button"
+            type="button"
+            [disabled]="isDeletingConversations || conversations.length === 0"
+            (click)="deleteAllConversations()"
+          >{{ isDeletingConversations ? 'Deleting…' : 'Delete all' }}</button>
+        </div>
+      </section>
+    } @else {
+      <section class="account-page settings-page" aria-labelledby="settings-title">
+        <header class="account-page-header">
+          <div class="panel-kicker">ACCOUNT</div>
+          <h1 id="settings-title">Settings</h1>
+          <p>Manage how you access your Inline account.</p>
+        </header>
+
+        <div class="account-card settings-card">
+          <div>
+            <h2>Account and security</h2>
+            @if (signedInEmail) {
+              <p>You’re signed in as <strong>{{ signedInEmail }}</strong>.</p>
+              <button class="settings-secondary-button" type="button" (click)="signOut()">Sign out</button>
+            } @else {
+              <p>You’re using Inline as a guest. Sign in to keep your conversations with your account.</p>
+              <button class="auth-submit" type="button" (click)="openAuthDialog()">Sign in</button>
+            }
+          </div>
+        </div>
+
+        <div class="account-card settings-card">
+          <div>
+            <h2>Profile and activity</h2>
+            <p>Update your username, review usage, and manage saved conversations from your profile.</p>
+            <button class="settings-secondary-button" type="button" (click)="navigateTo('profile')">Open profile</button>
+          </div>
+        </div>
+      </section>
+    }
   </main>
 </div>

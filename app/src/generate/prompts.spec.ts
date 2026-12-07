@@ -29,6 +29,15 @@ describe('diagram generation prompts', () => {
     expect(prompt).toContain('Edge endpoints must exactly match their node names');
   });
 
+  it('uses the active latest file by default and exposes version selection tools', () => {
+    const prompt = systemPrompt('class', 4);
+
+    expect(prompt).toContain('diagram.inline.yml_V4');
+    expect(prompt).toContain('list_versions()');
+    expect(prompt).toContain('pick_version(version)');
+    expect(prompt).toContain('Use the active source by default');
+  });
+
   it('teaches the model to keep styling separate and use supported selectors', () => {
     const prompt = systemPrompt('class');
 

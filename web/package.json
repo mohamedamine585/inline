@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "start": "ng serve --port 4001",
+    "start": "ng serve --port 4001 --proxy-config proxy.conf.json",
     "build": "ng build"
   },
   "dependencies": {
