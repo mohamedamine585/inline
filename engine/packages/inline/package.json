@@ -1,7 +1,33 @@
 {
   "name": "inline-diagrams",
   "version": "0.1.0",
+  "description": "Declarative diagrams-as-code engine that renders UML class, activity and use case diagrams from YAML to SVG.",
+  "keywords": [
+    "diagrams",
+    "diagrams-as-code",
+    "uml",
+    "svg",
+    "yaml",
+    "class-diagram",
+    "activity-diagram",
+    "use-case-diagram"
+  ],
+  "author": "Mohamed Amine Tlili",
+  "license": "MIT",
+  "homepage": "https://github.com/mohamedamine585/inline#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohamedamine585/inline.git",
+    "directory": "engine/packages/inline"
+  },
+  "bugs": {
+    "url": "https://github.com/mohamedamine585/inline/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
   "files": [
     "dist"
   ],
@@ -9,13 +35,10 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-  ".": {
-    "import":  { "types": "./dist/index.d.ts",  "default": "./dist/index.js" },
-    "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
-  }
-  },
-  "bin": {
-    "inline": "./dist/cli.js"
+    ".": {
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+    }
   },
   "dependencies": {
     "elkjs": "^0.9.3",

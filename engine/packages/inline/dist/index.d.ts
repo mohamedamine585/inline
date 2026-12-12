@@ -205,6 +205,19 @@ interface Diagnostics {
     hasErrors(): boolean;
 }
 /**
+ * Creates a fresh, isolated `Diagnostics` collector.
+ * Pass the returned object through the whole pipeline so every stage can
+ * append its own errors and warnings.
+ *
+ * @example
+ * ```ts
+ * const diag = createDiagnostics();
+ * loadInline(source, diag);
+ * if (diag.hasErrors()) return { diagnostics: diag.items };
+ * ```
+ */
+declare function createDiagnostics(): Diagnostics;
+/**
  * Formats a `Diagnostic` as a one-line string in the standard
  * `file:line:col severity CODE message` format, which is **clickable**
  * in most terminals and IDEs (VS Code, IntelliJ, etc.).
@@ -575,4 +588,4 @@ declare function render(source: string, opts?: RenderOptions): Promise<RenderRes
  */
 declare function renderSvg(scene: SceneGraph): string;
 
-export { type Diagnostic, type DiagramModule, type EllipseNode, type SceneGraph, type SceneNode, formatDiagnostic, listModuleTypes, loadInline, registerModule, render, renderSvg };
+export { type Diagnostic, type DiagramModule, type EllipseNode, type LoadedInline, type SceneGraph, type SceneNode, createDiagnostics, formatDiagnostic, listModuleTypes, loadInline, registerModule, render, renderSvg };

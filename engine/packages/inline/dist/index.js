@@ -2495,6 +2495,7 @@ async function render(source, opts = {}) {
   }
 }
 export {
+  createDiagnostics,
   formatDiagnostic,
   listModuleTypes,
   loadInline,
