@@ -96,7 +96,13 @@ jobs:
 
       - name: Publish to npm
         working-directory: engine
-        run: npm publish --workspace inline-diagrams --access public --provenance
+        run: |
+          VERSION="$(node -p "require('./packages/inline/package.json').version")"
+          if npm view "inline-diagrams@${VERSION}" version >/dev/null 2>&1; then
+            echo "inline-diagrams@${VERSION} is already published; nothing to do."
+            exit 0
+          fi
+          npm publish --workspace inline-diagrams --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
