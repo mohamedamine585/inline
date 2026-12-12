@@ -1,6 +1,7 @@
 **/node_modules
 **/dist
 **/build
+/app/.env
 /app/.env.local
 /.env
 /auth-server/.env
