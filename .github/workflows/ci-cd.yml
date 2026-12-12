@@ -38,7 +38,7 @@ jobs:
 
       - name: Install, test and build the API
         run: |
-          npm ci --prefix app
+          npm ci --prefix app --install-links
           npm run lint --prefix app
           npm test --prefix app
           npm run build --prefix app
