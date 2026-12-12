@@ -1,13 +1,27 @@
 # Inline
 
 Declarative **diagrams-as-code** for UML. Inline turns small YAML documents
-(`.inline.yml`) into clean, deterministic SVG for **class**, **activity**, and
-**use case** diagrams.
+(`.inline.yml`) into clean, deterministic SVG. UML class and activity diagrams
+are the primary formats; use case diagrams are also supported.
 
 The engine is published to npm as
 [`inline-diagrams`](https://www.npmjs.com/package/inline-diagrams); this
 repository also contains the hosted Inline app (NestJS API, Angular web client,
 auth service) and the MCP server that exposes the engine to AI agents.
+
+## Two pain points it solves
+
+1. **UML-compliant diagramming.** Write UML class and activity diagrams as
+   readable YAML and get standards-shaped SVG — no drawing tool, headless
+   browser, or external diagram service. Class diagrams support classes,
+   interfaces, members, inheritance, realization, association, aggregation,
+   composition, and dependency; activity diagrams support actions, guarded
+   decisions, start/end, fork, and join.
+2. **Model isolated from style.** The `model` section holds only semantics:
+   classes, members, relations, actions, and decisions. Colours, fonts, spacing,
+   and per-node overrides live in a separate optional `style` section applied
+   after layout, so the model stays reviewable and one document can be re-themed
+   without changing it.
 
 ```bash
 npm install inline-diagrams

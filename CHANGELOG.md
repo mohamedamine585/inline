@@ -3,6 +3,14 @@
 All notable changes to `inline-diagrams` are documented here. This project
 follows [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 — 2026-12-12
+
+- Sharpened the npm description around the two core benefits: UML-compliant
+  class and activity diagramming, and a diagram model isolated from visual
+  style.
+- Added the project README to the repository default branch and aligned the
+  package README with the same framing.
+
 ## 1.0.0 — 2026-12-12
 
 First stable release.

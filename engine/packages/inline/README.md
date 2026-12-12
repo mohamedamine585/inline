@@ -4,9 +4,9 @@
 [![CI/CD](https://github.com/mohamedamine585/inline/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/mohamedamine585/inline/actions/workflows/ci-cd.yml)
 [![license](https://img.shields.io/npm/l/inline-diagrams.svg)](https://github.com/mohamedamine585/inline/blob/main/LICENSE)
 
-Declarative diagrams-as-code engine that renders UML **class**, **activity**, and
-**use case** diagrams from YAML (`.inline.yml`) to standalone SVG or a
-serializable JSON scene graph.
+Declarative diagrams-as-code engine that renders UML **class** and **activity**
+diagrams from YAML (`.inline.yml`) to standalone SVG or a serializable JSON
+scene graph.
 
 It runs entirely in Node.js or the browser bundle of your choosing — no headless
 browser, no Canvas, and no external diagram service. Layout is computed by
@@ -17,16 +17,28 @@ deterministic, and the output is plain SVG.
 npm install inline-diagrams
 ```
 
-## Why inline-diagrams
+## Two pain points it solves
 
-- **Readable source** — diagrams are small, reviewable YAML documents that can
-  live next to the code they describe.
+1. **UML-compliant diagramming.** Write UML class and activity diagrams as
+   small, reviewable YAML documents and get standards-shaped SVG, without a
+   drawing tool, headless browser, or external diagram service. Class diagrams
+   cover classes, interfaces, members, inheritance, realization, association,
+   aggregation, composition, and dependency; activity diagrams cover actions,
+   guarded decisions, start/end, fork, and join.
+2. **Model isolated from style.** The `model` section contains only semantics:
+   classes, members, relations, actions, and decisions. Colours, fonts, spacing,
+   and per-node overrides live in a separate optional `style` section applied
+   after layout. The model stays diff-friendly, and one document can be re-themed
+   without touching the model.
+
+### Also built in
+
 - **Deterministic output** — no DOM or canvas means the same input produces the
   same SVG on every machine and in CI.
-- **Pluggable diagram types** — class, activity, and use case ship built in;
-  additional types register through the `DiagramModule` API.
 - **Two outputs, one pipeline** — get both the SVG and the intermediate scene
   graph, so you can post-process, inspect, or render it yourself.
+- **Pluggable diagram types** — additional formats register through the
+  `DiagramModule` API.
 - **Source-mapped diagnostics** — parse and validation errors point back to the
   exact line and column in the YAML document.
 
