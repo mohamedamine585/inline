@@ -231,6 +231,10 @@ export class AppComponent implements OnInit {
   readonly historyPageSize = 10;
   historyTotal = 0;
   panelWidth = 43.5;
+  readonly mcpOrigin = window.location.origin;
+  readonly mcpEndpoint = 'http://localhost:3001/api/mcp';
+  readonly mcpConfig = `{\n  "mcpServers": {\n    "inline": {\n      "type": "http",\n      "url": "http://localhost:3001/api/mcp"\n    }\n  }\n}`;
+  mcpCopied = false;
   private layoutElement: HTMLElement | null = null;
 
   ngOnInit(): void {
@@ -698,6 +702,16 @@ export class AppComponent implements OnInit {
       window.setTimeout(() => (this.copyLabel = 'Copy source'), 1800);
     } catch (error: unknown) {
       this.statusMessage = `Could not copy source: ${this.errorMessage(error)}`;
+    }
+  }
+
+  async copyMcpConfig(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.mcpConfig);
+      this.mcpCopied = true;
+      window.setTimeout(() => (this.mcpCopied = false), 1800);
+    } catch (error: unknown) {
+      this.statusMessage = `Could not copy MCP config: ${this.errorMessage(error)}`;
     }
   }
 

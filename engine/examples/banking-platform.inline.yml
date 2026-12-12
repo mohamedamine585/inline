@@ -1,0 +1,108 @@
+meta:
+  inline: 1
+  type: class
+  title: Banking Platform
+
+model:
+  Customer:
+    tags: [entity]
+    members:
+      - "+ id: UUID"
+      - "+ name: String"
+      - "+ email: Email"
+      - "+ verifyIdentity(): bool"
+  Address:
+    members:
+      - "+ street: String"
+      - "+ city: String"
+      - "+ postalCode: String"
+      - "+ country: String"
+  Bank:
+    members:
+      - "+ name: String"
+      - "+ swiftCode: String"
+  Branch:
+    members:
+      - "+ code: String"
+  Account:
+    stereotype: abstract
+    tags: [entity]
+    members:
+      - "# number: IBAN"
+      - "# balance: Money"
+      - "+ deposit(amount Money): void"
+      - "+ withdraw(amount Money): bool"
+  SavingsAccount:
+    members:
+      - "- interestRate: Percent"
+      - "+ addInterest(): Money"
+  CheckingAccount:
+    members:
+      - "- overdraftLimit: Money"
+  CreditAccount:
+    members:
+      - "- creditLimit: Money"
+      - "- apr: Percent"
+      - "+ charge(amount Money): Transaction"
+  Card:
+    members:
+      - "- pan: PAN"
+      - "- expiry: Date"
+      - "+ authorize(amount Money): bool"
+  Transaction:
+    tags: [entity]
+    members:
+      - "+ id: UUID"
+      - "+ amount: Money"
+      - "+ postedAt: DateTime"
+      - "+ reverse(): void"
+  Payment:
+    members:
+      - "+ id: UUID"
+      - "+ amount: Money"
+      - "+ capture(): Receipt"
+  Receipt:
+    members:
+      - "+ id: UUID"
+      - "+ issuedAt: DateTime"
+  Merchant:
+    members:
+      - "+ id: UUID"
+      - "+ name: String"
+  Payable:
+    stereotype: interface
+    members:
+      - "+ pay(amount Money): Receipt"
+  Auditable:
+    stereotype: interface
+    members:
+      - "+ auditTrail(): List<AuditEntry>"
+  AuditEntry:
+    members:
+      - "+ actor: String"
+      - "+ action: String"
+      - "+ at: DateTime"
+
+  relations:
+    - Bank 1 *-- * Branch : operates
+    - Branch 1 o-- * Account : manages
+    - Branch *-- Address : located at
+    - Customer 1 o-- * Account : owns
+    - Customer *-- Address : billing
+    - Customer 1 -> * Card : holds
+    - Customer 1 -> * Payment : makes
+    - SavingsAccount --|> Account
+    - CheckingAccount --|> Account
+    - CreditAccount --|> Account
+    - Account ..|> Payable
+    - Account ..|> Auditable
+    - Payment ..|> Auditable
+    - Payment *-- 1 Receipt : produces
+    - Payment --> Card : paid with
+    - Payment --> Merchant : pays
+    - Payment ..> Transaction : records
+    - Transaction --> Account : affects
+    - Card --> Branch : issued by
+
+layout:
+  direction: TB

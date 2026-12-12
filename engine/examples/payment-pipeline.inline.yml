@@ -1,0 +1,53 @@
+meta:
+  inline: 1
+  type: activity
+  title: Payment Processing Pipeline
+
+model:
+  nodes:
+    - start
+    - action: Receive payment request
+    - action: Validate request
+    - decision: Request valid?
+    - action: Reject request
+    - fork: Authorize in parallel
+    - action: Check fraud score
+    - action: Authorize card
+    - action: Reserve inventory
+    - join: Merge authorization
+    - decision: Authorized?
+    - action: Capture payment
+    - action: Send receipt
+    - action: Release reservation
+    - decision: Retry allowed?
+    - action: Queue retry
+    - action: Notify failure
+    - end: Completed
+    - end: Failed
+
+  edges:
+    - start --> Receive payment request
+    - Receive payment request --> Validate request
+    - Validate request --> Request valid?
+    - Request valid? -->[no] Reject request
+    - Reject request --> Notify failure
+    - Request valid? -->[yes] Authorize in parallel
+    - Authorize in parallel --> Check fraud score
+    - Authorize in parallel --> Authorize card
+    - Authorize in parallel --> Reserve inventory
+    - Check fraud score --> Merge authorization
+    - Authorize card --> Merge authorization
+    - Reserve inventory --> Merge authorization
+    - Merge authorization --> Authorized?
+    - Authorized? -->[yes] Capture payment
+    - Authorized? -->[no] Release reservation
+    - Capture payment --> Send receipt
+    - Send receipt --> Completed
+    - Release reservation --> Retry allowed?
+    - Retry allowed? -->[yes] Queue retry
+    - Queue retry --> Receive payment request
+    - Retry allowed? -->[no] Notify failure
+    - Notify failure --> Failed
+
+layout:
+  direction: TB

@@ -42,6 +42,36 @@ The generator supports Inline class and activity diagrams. Requests for other
 formats or unrelated tasks receive a concise out-of-scope response and leave the
 current diagram source unchanged.
 
+## MCP server for AI agents
+
+The API is also an MCP server (Streamable HTTP at `/api/mcp`, for example
+`http://localhost:3001/api/mcp`). It exposes:
+
+| Tool | Purpose |
+| --- | --- |
+| `inline_list_diagram_types` | Supported diagram types and required `meta.inline` version |
+| `inline_syntax_reference` | Inline YAML syntax for class, activity, or use case diagrams |
+| `inline_example` | A small valid starting document |
+| `inline_validate` | Parse and validate a document, returning diagnostics |
+| `inline_render` | Render to SVG, scene JSON, or both |
+
+It also serves the `inline://syntax` resource and an `author-inline-diagram`
+prompt. Any MCP client (Claude, Codex, Cursor, an agent framework) can connect:
+
+```json
+{
+  "mcpServers": {
+    "inline": {
+      "type": "http",
+      "url": "http://localhost:3001/api/mcp"
+    }
+  }
+}
+```
+
+For agents without MCP, `skills/inline-diagrams/SKILL.md` teaches the same
+workflow: choose a type, write Inline YAML, validate, render.
+
 ## Authentication and saved conversations
 
 The email magic-link service is a separate NestJS application in `auth-server/`.

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="686.54" height="1530" viewBox="0 0 686.54 1530" role="img">
+<title>Payment Processing Pipeline</title>
+<defs>
+<marker id="m-arrow-open-64748b" viewBox="0 0 14 12" refX="12" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L12,6 L1,11" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="none"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g id="edge:start-&gt;Receive payment request" data-role="edge" data-source-id="start-&gt;Receive payment request" role="group" aria-label="start → Receive payment request">
+  <path d="M289.04,772 L289.04,800 L314.54,800 L314.54,842" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="start-&gt;Receive payment request"/>
+</g>
+<g id="edge:Receive payment request-&gt;Validate request" data-role="edge" data-source-id="Receive payment request-&gt;Validate request" role="group" aria-label="Receive payment request → Validate request">
+  <path d="M350.04,882 L350.04,952" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Receive payment request-&gt;Validate request"/>
+</g>
+<g id="edge:Validate request-&gt;Request valid?" data-role="edge" data-source-id="Validate request-&gt;Request valid?" role="group" aria-label="Validate request → Request valid?">
+  <path d="M350.04,992 L350.04,1020 L209.79,1020 L209.79,1089" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Validate request-&gt;Request valid?"/>
+</g>
+<g id="edge:Request valid?-&gt;Reject request" data-role="edge" data-source-id="Request valid?-&gt;Reject request" role="group" aria-label="Request valid? → Reject request">
+  <path d="M171.79,1145 L171.79,1242" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Request valid?-&gt;Reject request"/>
+  <text x="198.29" y="1167.25" fill="#718096" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="Request valid?-&gt;Reject request">[no]</text>
+</g>
+<g id="edge:Reject request-&gt;Notify failure" data-role="edge" data-source-id="Reject request-&gt;Notify failure" role="group" aria-label="Reject request → Notify failure">
+  <path d="M171.79,1282 L171.79,1310 L232.87,1310 L232.87,1352" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Reject request-&gt;Notify failure"/>
+</g>
+<g id="edge:Request valid?-&gt;Authorize in parallel" data-role="edge" data-source-id="Request valid?-&gt;Authorize in parallel" role="group" aria-label="Request valid? → Authorize in parallel">
+  <path d="M133.79,1089 L133.79,537 L40.04,537 L40.04,78 L209.04,78 L209.04,50" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Request valid?-&gt;Authorize in parallel"/>
+  <text x="163.79" y="1076.25" fill="#718096" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="Request valid?-&gt;Authorize in parallel">[yes]</text>
+</g>
+<g id="edge:Authorize in parallel-&gt;Check fraud score" data-role="edge" data-source-id="Authorize in parallel-&gt;Check fraud score" role="group" aria-label="Authorize in parallel → Check fraud score">
+  <path d="M229.04,50 L229.04,98 L155.54,98 L155.54,126" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Authorize in parallel-&gt;Check fraud score"/>
+</g>
+<g id="edge:Authorize in parallel-&gt;Authorize card" data-role="edge" data-source-id="Authorize in parallel-&gt;Authorize card" role="group" aria-label="Authorize in parallel → Authorize card">
+  <path d="M249.04,50 L249.04,98 L359.54,98 L359.54,126" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Authorize in parallel-&gt;Authorize card"/>
+</g>
+<g id="edge:Authorize in parallel-&gt;Reserve inventory" data-role="edge" data-source-id="Authorize in parallel-&gt;Reserve inventory" role="group" aria-label="Authorize in parallel → Reserve inventory">
+  <path d="M269.04,50 L269.04,78 L563.54,78 L563.54,126" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Authorize in parallel-&gt;Reserve inventory"/>
+</g>
+<g id="edge:Check fraud score-&gt;Merge authorization" data-role="edge" data-source-id="Check fraud score-&gt;Merge authorization" role="group" aria-label="Check fraud score → Merge authorization">
+  <path d="M155.54,166 L155.54,194 L334.54,194 L334.54,236" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Check fraud score-&gt;Merge authorization"/>
+</g>
+<g id="edge:Authorize card-&gt;Merge authorization" data-role="edge" data-source-id="Authorize card-&gt;Merge authorization" role="group" aria-label="Authorize card → Merge authorization">
+  <path d="M359.54,166 L359.54,236" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Authorize card-&gt;Merge authorization"/>
+</g>
+<g id="edge:Reserve inventory-&gt;Merge authorization" data-role="edge" data-source-id="Reserve inventory-&gt;Merge authorization" role="group" aria-label="Reserve inventory → Merge authorization">
+  <path d="M563.54,166 L563.54,194 L384.54,194 L384.54,236" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Reserve inventory-&gt;Merge authorization"/>
+</g>
+<g id="edge:Merge authorization-&gt;Authorized?" data-role="edge" data-source-id="Merge authorization-&gt;Authorized?" role="group" aria-label="Merge authorization → Authorized?">
+  <path d="M359.54,246 L359.54,316" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Merge authorization-&gt;Authorized?"/>
+</g>
+<g id="edge:Authorized?-&gt;Capture payment" data-role="edge" data-source-id="Authorized?-&gt;Capture payment" role="group" aria-label="Authorized? → Capture payment">
+  <path d="M328.54,372 L328.54,427 L213.04,427 L213.04,469" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Authorized?-&gt;Capture payment"/>
+  <text x="358.54" y="394.25" fill="#718096" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="Authorized?-&gt;Capture payment">[yes]</text>
+</g>
+<g id="edge:Authorized?-&gt;Release reservation" data-role="edge" data-source-id="Authorized?-&gt;Release reservation" role="group" aria-label="Authorized? → Release reservation">
+  <path d="M390.54,372 L390.54,441 L459.04,441 L459.04,469" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Authorized?-&gt;Release reservation"/>
+  <text x="417.04" y="394.25" fill="#718096" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="Authorized?-&gt;Release reservation">[no]</text>
+</g>
+<g id="edge:Capture payment-&gt;Send receipt" data-role="edge" data-source-id="Capture payment-&gt;Send receipt" role="group" aria-label="Capture payment → Send receipt">
+  <path d="M213.04,509 L213.04,579" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Capture payment-&gt;Send receipt"/>
+</g>
+<g id="edge:Send receipt-&gt;Completed" data-role="edge" data-source-id="Send receipt-&gt;Completed" role="group" aria-label="Send receipt → Completed">
+  <path d="M213.04,619 L213.04,689" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Send receipt-&gt;Completed"/>
+</g>
+<g id="edge:Release reservation-&gt;Retry allowed?" data-role="edge" data-source-id="Release reservation-&gt;Retry allowed?" role="group" aria-label="Release reservation → Retry allowed?">
+  <path d="M459.04,509 L459.04,579" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Release reservation-&gt;Retry allowed?"/>
+</g>
+<g id="edge:Retry allowed?-&gt;Queue retry" data-role="edge" data-source-id="Retry allowed?-&gt;Queue retry" role="group" aria-label="Retry allowed? → Queue retry">
+  <path d="M421.04,635 L421.04,690 L411.04,690 L411.04,732" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Retry allowed?-&gt;Queue retry"/>
+  <text x="451.04" y="657.25" fill="#718096" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="Retry allowed?-&gt;Queue retry">[yes]</text>
+</g>
+<g id="edge:Queue retry-&gt;Receive payment request" data-role="edge" data-source-id="Queue retry-&gt;Receive payment request" role="group" aria-label="Queue retry → Receive payment request">
+  <path d="M411.04,772 L411.04,800 L385.54,800 L385.54,842" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Queue retry-&gt;Receive payment request"/>
+</g>
+<g id="edge:Retry allowed?-&gt;Notify failure" data-role="edge" data-source-id="Retry allowed?-&gt;Notify failure" role="group" aria-label="Retry allowed? → Notify failure">
+  <path d="M497.04,635 L497.04,690 L501.54,690 L501.54,1200 L280.21,1200 L280.21,1352" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Retry allowed?-&gt;Notify failure"/>
+  <text x="523.54" y="657.25" fill="#718096" font-size="12" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-style="italic" text-anchor="middle" data-source-id="Retry allowed?-&gt;Notify failure">[no]</text>
+</g>
+<g id="edge:Notify failure-&gt;Failed" data-role="edge" data-source-id="Notify failure-&gt;Failed" role="group" aria-label="Notify failure → Failed">
+  <path d="M256.54,1392 L256.54,1462" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#m-arrow-open-64748b)" data-source-id="Notify failure-&gt;Failed"/>
+</g>
+<g id="activity:start" data-role="start" data-source-id="start" role="group" aria-label="Start">
+  <rect x="277.04" y="748" width="24" height="24" rx="12" fill="#536b83" data-source-id="start"/>
+</g>
+<g id="activity:Receive payment request" data-role="action" data-source-id="Receive payment request" role="group" aria-label="Receive payment request">
+  <rect x="243.54" y="842" width="213" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Receive payment request"/>
+  <text x="350.04" y="866.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Receive payment request">Receive payment request</text>
+</g>
+<g id="activity:Validate request" data-role="action" data-source-id="Validate request" role="group" aria-label="Validate request">
+  <rect x="271.04" y="952" width="158" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Validate request"/>
+  <text x="350.04" y="976.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Validate request">Validate request</text>
+</g>
+<g id="activity:Request valid?" data-role="decision" data-source-id="Request valid?" role="group" aria-label="Decision: Request valid?">
+  <path d="M171.79,1089 L285.79,1117 L171.79,1145 L57.79,1117 L171.79,1089" fill="#fff8eb" stroke="#d4a762" stroke-width="1.5" data-source-id="Request valid?"/>
+  <text x="171.79" y="1121.55" fill="#455268" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Request valid?">Request valid?</text>
+</g>
+<g id="activity:Reject request" data-role="action" data-source-id="Reject request" role="group" aria-label="Reject request">
+  <rect x="100.79" y="1242" width="142" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Reject request"/>
+  <text x="171.79" y="1266.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Reject request">Reject request</text>
+</g>
+<g id="activity:Authorize in parallel" data-role="fork" data-source-id="Authorize in parallel" role="group" aria-label="fork">
+  <rect x="189.04" y="40" width="100" height="10" fill="#536b83" data-source-id="Authorize in parallel"/>
+</g>
+<g id="activity:Check fraud score" data-role="action" data-source-id="Check fraud score" role="group" aria-label="Check fraud score">
+  <rect x="72.54" y="126" width="166" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Check fraud score"/>
+  <text x="155.54" y="150.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Check fraud score">Check fraud score</text>
+</g>
+<g id="activity:Authorize card" data-role="action" data-source-id="Authorize card" role="group" aria-label="Authorize card">
+  <rect x="288.54" y="126" width="142" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Authorize card"/>
+  <text x="359.54" y="150.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Authorize card">Authorize card</text>
+</g>
+<g id="activity:Reserve inventory" data-role="action" data-source-id="Reserve inventory" role="group" aria-label="Reserve inventory">
+  <rect x="480.54" y="126" width="166" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Reserve inventory"/>
+  <text x="563.54" y="150.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Reserve inventory">Reserve inventory</text>
+</g>
+<g id="activity:Merge authorization" data-role="join" data-source-id="Merge authorization" role="group" aria-label="join">
+  <rect x="309.54" y="236" width="100" height="10" fill="#536b83" data-source-id="Merge authorization"/>
+</g>
+<g id="activity:Authorized?" data-role="decision" data-source-id="Authorized?" role="group" aria-label="Decision: Authorized?">
+  <path d="M359.54,316 L452.54,344 L359.54,372 L266.54,344 L359.54,316" fill="#fff8eb" stroke="#d4a762" stroke-width="1.5" data-source-id="Authorized?"/>
+  <text x="359.54" y="348.55" fill="#455268" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Authorized?">Authorized?</text>
+</g>
+<g id="activity:Capture payment" data-role="action" data-source-id="Capture payment" role="group" aria-label="Capture payment">
+  <rect x="138.04" y="469" width="150" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Capture payment"/>
+  <text x="213.04" y="493.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Capture payment">Capture payment</text>
+</g>
+<g id="activity:Send receipt" data-role="action" data-source-id="Send receipt" role="group" aria-label="Send receipt">
+  <rect x="149.54" y="579" width="127" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Send receipt"/>
+  <text x="213.04" y="603.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Send receipt">Send receipt</text>
+</g>
+<g id="activity:Release reservation" data-role="action" data-source-id="Release reservation" role="group" aria-label="Release reservation">
+  <rect x="368.54" y="469" width="181" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Release reservation"/>
+  <text x="459.04" y="493.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Release reservation">Release reservation</text>
+</g>
+<g id="activity:Retry allowed?" data-role="decision" data-source-id="Retry allowed?" role="group" aria-label="Decision: Retry allowed?">
+  <path d="M459.04,579 L573.04,607 L459.04,635 L345.04,607 L459.04,579" fill="#fff8eb" stroke="#d4a762" stroke-width="1.5" data-source-id="Retry allowed?"/>
+  <text x="459.04" y="611.55" fill="#455268" font-size="13" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Retry allowed?">Retry allowed?</text>
+</g>
+<g id="activity:Queue retry" data-role="action" data-source-id="Queue retry" role="group" aria-label="Queue retry">
+  <rect x="351.04" y="732" width="120" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Queue retry"/>
+  <text x="411.04" y="756.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Queue retry">Queue retry</text>
+</g>
+<g id="activity:Notify failure" data-role="action" data-source-id="Notify failure" role="group" aria-label="Notify failure">
+  <rect x="185.54" y="1352" width="142" height="40" rx="10" fill="#f3f7fd" stroke="#91a6c3" stroke-width="1.5" data-source-id="Notify failure"/>
+  <text x="256.54" y="1376.9" fill="#26364a" font-size="14" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle" data-source-id="Notify failure">Notify failure</text>
+</g>
+<g id="activity:Completed" data-role="end" data-source-id="Completed" role="group" aria-label="End">
+  <rect x="199.04" y="689" width="28" height="28" rx="14" fill="none" stroke="#536b83" stroke-width="2.5" data-source-id="Completed"/>
+  <rect x="205.04" y="695" width="16" height="16" rx="8" fill="#536b83" data-source-id="Completed"/>
+</g>
+<g id="activity:Failed" data-role="end" data-source-id="Failed" role="group" aria-label="End">
+  <rect x="242.54" y="1462" width="28" height="28" rx="14" fill="none" stroke="#536b83" stroke-width="2.5" data-source-id="Failed"/>
+  <rect x="248.54" y="1468" width="16" height="16" rx="8" fill="#536b83" data-source-id="Failed"/>
+</g>
+</svg>

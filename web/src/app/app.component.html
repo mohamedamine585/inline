@@ -595,6 +595,29 @@
             <button class="settings-secondary-button" type="button" (click)="navigateTo('profile')">Open profile</button>
           </div>
         </div>
+
+        <div class="account-card settings-card agent-settings-card">
+          <div>
+            <h2>AI agents (MCP)</h2>
+            <p>
+              Connect Claude, Codex, Cursor, or any MCP client to Inline's tools: diagram syntax,
+              validation, and rendering. The server speaks Streamable HTTP at <code>{{ mcpEndpoint }}</code>.
+            </p>
+            <pre class="mcp-config">{{ mcpConfig }}</pre>
+            <div class="mcp-actions">
+              <button class="settings-secondary-button" type="button" (click)="copyMcpConfig()">
+                {{ mcpCopied ? 'Copied' : 'Copy client config' }}
+              </button>
+              <span class="mcp-hint">When the API is served from this origin, use <code>{{ mcpOrigin }}/api/mcp</code>.</span>
+            </div>
+            <p class="mcp-tools">
+              Tools: <code>inline_list_diagram_types</code>, <code>inline_syntax_reference</code>,
+              <code>inline_example</code>, <code>inline_validate</code>, <code>inline_render</code>.
+              Without MCP, point your agent at the <code>inline-diagrams</code> skill in
+              <code>skills/inline-diagrams</code>.
+            </p>
+          </div>
+        </div>
       </section>
     }
   </main>
