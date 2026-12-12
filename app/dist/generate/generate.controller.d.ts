@@ -1,12 +1,12 @@
 import type { Response } from 'express';
-import { DatabaseService } from '../database/database.service';
+import { GenerateDataService } from './generate-data.service';
 import { GenerateDto } from './generate.dto';
 import { GenerateService } from './generate.service';
 import type { SessionRequest } from '../sessions/session.types';
 export declare class GenerateController {
     private readonly generateService;
-    private readonly database;
-    constructor(generateService: GenerateService, database: DatabaseService);
+    private readonly data;
+    constructor(generateService: GenerateService, data: GenerateDataService);
     generate(dto: GenerateDto, request: SessionRequest, response: Response): Promise<{
         sessionId: string;
         scriptVersion: null;

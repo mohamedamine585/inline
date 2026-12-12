@@ -1,1 +1,1 @@
-export declare function systemPrompt(type: 'class' | 'activity'): string;
+export declare function systemPrompt(type: 'class' | 'activity', currentVersion?: number): string;

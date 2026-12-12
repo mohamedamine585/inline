@@ -1,16 +1,36 @@
 # inline-diagrams
 
-Declarative diagrams-as-code engine that renders UML class, activity, and use case
-diagrams from YAML (`.inline.yml`) to standalone SVG or a serializable scene graph.
+[![npm version](https://img.shields.io/npm/v/inline-diagrams.svg)](https://www.npmjs.com/package/inline-diagrams)
+[![CI/CD](https://github.com/mohamedamine585/inline/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/mohamedamine585/inline/actions/workflows/ci-cd.yml)
+[![license](https://img.shields.io/npm/l/inline-diagrams.svg)](https://github.com/mohamedamine585/inline/blob/main/LICENSE)
 
-The package bundles the parser, diagram modules, ELK layout, and SVG renderer, so
-a single dependency is enough:
+Declarative diagrams-as-code engine that renders UML **class**, **activity**, and
+**use case** diagrams from YAML (`.inline.yml`) to standalone SVG or a
+serializable JSON scene graph.
+
+It runs entirely in Node.js or the browser bundle of your choosing — no headless
+browser, no Canvas, and no external diagram service. Layout is computed by
+[Eclipse Layout Kernel](https://eclipse.dev/elk/) (`elkjs`), text measurement is
+deterministic, and the output is plain SVG.
 
 ```bash
 npm install inline-diagrams
 ```
 
-## Usage
+## Why inline-diagrams
+
+- **Readable source** — diagrams are small, reviewable YAML documents that can
+  live next to the code they describe.
+- **Deterministic output** — no DOM or canvas means the same input produces the
+  same SVG on every machine and in CI.
+- **Pluggable diagram types** — class, activity, and use case ship built in;
+  additional types register through the `DiagramModule` API.
+- **Two outputs, one pipeline** — get both the SVG and the intermediate scene
+  graph, so you can post-process, inspect, or render it yourself.
+- **Source-mapped diagnostics** — parse and validation errors point back to the
+  exact line and column in the YAML document.
+
+## Quick start
 
 ```ts
 import { render } from "inline-diagrams";
@@ -58,28 +78,13 @@ if (!loaded) {
 }
 ```
 
-### API
-
-| Export | Purpose |
-| --- | --- |
-| `render(source)` | Parse, validate, lay out, and render a document to SVG. |
-| `loadInline(source, diagnostics)` | Parse and validate a document without rendering. |
-| `createDiagnostics()` | Create the diagnostics collector that `loadInline` writes to. |
-| `renderSvg(scene)` | Serialize a scene graph to an SVG document. |
-| `registerModule(module)` | Register a custom diagram type. |
-| `listModuleTypes()` | List the registered diagram types. |
-| `formatDiagnostic(diagnostic)` | Format a diagnostic for display. |
-
-Types exported for custom modules and tooling: `SceneGraph`, `SceneNode`,
-`EllipseNode`, `Diagnostic`, `DiagramModule`, and `LoadedInline`.
-
 ## Diagram types
 
-| Type | `meta.type` | Format version |
-| --- | --- | --- |
-| UML class | `class` | `1` |
-| UML activity | `activity` | `1` |
-| UML use case | `usecase` | `2` |
+| Type | `meta.type` | Format version | Highlights |
+| --- | --- | --- | --- |
+| UML class | `class` | `1` | Classes, interfaces, members, inheritance, realization, association, aggregation, composition, dependency |
+| UML activity | `activity` | `1` | Actions, decisions with guards, start/end, fork/join |
+| UML use case | `usecase` | `2` | Actors, use cases, system boundary, components, include, extend, generalization |
 
 Every document needs a `meta` section with `inline` and `type`, plus a `model`
 section. Optional `layout` and `style` sections tune the output.
@@ -109,16 +114,61 @@ layout:
   direction: TB
 ```
 
+## API
+
+| Export | Purpose |
+| --- | --- |
+| `render(source, options?)` | Parse, validate, lay out, and render a document to SVG. Returns `svg`, `scene`, and `diagnostics`. |
+| `loadInline(source, diagnostics)` | Parse and validate a document without rendering. |
+| `createDiagnostics()` | Create the diagnostics collector that `loadInline` writes to. |
+| `renderSvg(scene)` | Serialize a scene graph to an SVG document. |
+| `registerModule(module)` | Register a custom diagram type. |
+| `listModuleTypes()` | List the registered diagram types. |
+| `formatDiagnostic(diagnostic)` | Format a diagnostic for display. |
+
+Types exported for custom modules and tooling: `SceneGraph`, `SceneNode`,
+`EllipseNode`, `Diagnostic`, `DiagramModule`, and `LoadedInline`.
+
+### Custom diagram types
+
+```ts
+import { registerModule, type DiagramModule } from "inline-diagrams";
+
+const sequenceModule: DiagramModule<MyModel> = {
+  type: "sequence",
+  minFormatVersion: 2,
+  buildModel(loaded) {
+    // validate `loaded.model` and return a domain model, or null
+  },
+  async toScene(model, env) {
+    // use env.measurer, env.layout, env.direction and return a SceneGraph
+  },
+};
+
+registerModule(sequenceModule);
+```
+
+## Styling and layout
+
+`layout.direction` accepts `TB`, `BT`, `LR`, and `RL`.
+`layout.parent-child-layout` controls hierarchy orientation independently.
+
+The optional `style` section is applied to the finished scene graph, so it can
+target defaults (`box`, `arrow`), groups (`groups`), or individual nodes and
+edges by source ID, with the most specific rule winning.
+
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 20 or newer (ESM and CommonJS builds are both provided)
 - `elkjs` and `yaml` are installed as regular dependencies
+- TypeScript types ship with the package
 
 ## Links
 
-- [Format and architecture documentation](https://github.com/mohamedamine585/inline/blob/main/engine/README.md)
+- [Architecture and full format reference](https://github.com/mohamedamine585/inline/blob/main/engine/README.md)
 - [Examples](https://github.com/mohamedamine585/inline/tree/main/engine/examples)
+- [Changelog](https://github.com/mohamedamine585/inline/blob/main/CHANGELOG.md)
 
 ## License
 
-MIT
+MIT © Mohamed Amine Tlili

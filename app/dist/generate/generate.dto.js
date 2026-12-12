@@ -15,6 +15,7 @@ class GenerateDto {
     prompt;
     type;
     currentSource;
+    currentVersion;
 }
 exports.GenerateDto = GenerateDto;
 __decorate([
@@ -33,4 +34,10 @@ __decorate([
     (0, class_validator_1.MaxLength)(30_000),
     __metadata("design:type", String)
 ], GenerateDto.prototype, "currentSource", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(1),
+    __metadata("design:type", Number)
+], GenerateDto.prototype, "currentVersion", void 0);
 //# sourceMappingURL=generate.dto.js.map

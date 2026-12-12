@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { ToolRegistryService } from '../tools/tool-registry.service';
 import { RenderService, RenderDiagnostic } from '../render/render.service';
 export type GenerateResult = {
     outcome: 'diagram';
@@ -25,9 +26,11 @@ export declare function generationRequest(prompt: string, currentSource?: string
 }): string;
 export declare class GenerateService {
     private readonly renderer;
+    private readonly tools;
     private readonly client;
     private readonly model;
-    constructor(renderer: RenderService, cfg: ConfigService);
-    generate(prompt: string, type: 'class' | 'activity', currentSource?: string): Promise<GenerateResult>;
+    constructor(renderer: RenderService, cfg: ConfigService, tools: ToolRegistryService);
+    generate(prompt: string, type: 'class' | 'activity', currentSource?: string, sessionId?: string, currentVersion?: number): Promise<GenerateResult>;
+    private generateWithTools;
     private extractYaml;
 }

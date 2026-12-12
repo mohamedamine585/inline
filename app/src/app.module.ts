@@ -17,7 +17,7 @@ import { InlineMcpModule } from './mcp/inline-mcp.module';
     GenerateModule,
     McpModule.forRoot({
       name: 'inline-diagrams',
-      version: '0.1.0',
+      version: '1.0.0',
       instructions:
         'Inline authors UML diagrams in YAML (class, activity, use case). ' +
         'Call inline_syntax_reference before writing a diagram, inline_validate after every edit, ' +
