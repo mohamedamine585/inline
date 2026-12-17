@@ -16,21 +16,13 @@ deterministic, and the output is plain SVG.
 ```bash
 npm install inline-diagrams
 ```
+## Three pain points it solves
 
-## Two pain points it solves
+1\. **UML-compliant diagramming.** Write UML class and activity diagrams as small, reviewable YAML documents and generate standards-compliant SVGs without a drawing tool, headless browser, or external diagram service. Class diagrams cover classes, interfaces, members, inheritance, realization, association, aggregation, composition, and dependency. Activity diagrams cover actions, guarded decisions, start/end nodes, forks, and joins.
 
-1. **UML-compliant diagramming.** Write UML class and activity diagrams as
-   small, reviewable YAML documents and get standards-shaped SVG, without a
-   drawing tool, headless browser, or external diagram service. Class diagrams
-   cover classes, interfaces, members, inheritance, realization, association,
-   aggregation, composition, and dependency; activity diagrams cover actions,
-   guarded decisions, start/end, fork, and join.
-2. **Model isolated from style.** The `model` section contains only semantics:
-   classes, members, relations, actions, and decisions. Colours, fonts, spacing,
-   and per-node overrides live in a separate optional `style` section applied
-   after layout. The model stays diff-friendly, and one document can be re-themed
-   without touching the model.
+2\. **Model isolated from style.** The `model` section contains only semantics: classes, members, relations, actions, and decisions. Colours, fonts, spacing, and per-node overrides live in a separate optional `style` section applied after layout. This keeps the model diff-friendly and allows diagrams to be re-themed without modifying their underlying structure.
 
+3\. **Collision-minimizing layout and arrow routing.** Generate clean, readable diagrams with minimal visual collisions between nodes, edges, and arrow paths. Optimize node placement and connector routing to minimize overlapping arrows, edge crossings, and unnecessary intersections, even in dense diagrams with complex relationships.
 ### Also built in
 
 - **Deterministic output** — no DOM or canvas means the same input produces the

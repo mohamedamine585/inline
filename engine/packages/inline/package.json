@@ -1,8 +1,7 @@
 {
   "name": "inline-diagrams",
   "version": "1.0.0",
-  "description": "Two pain points solved: UML-compliant class and activity diagrams from YAML, and a diagram model fully isolated from visual style. Deterministic SVG output.",
-  "keywords": [
+"description": "Three pain points solved: UML-compliant class and activity diagrams from YAML, a diagram model fully isolated from visual style, and collision-minimizing node placement and arrow routing for clean, readable diagrams, even in complex layouts. Deterministic SVG output.",  "keywords": [
     "diagrams",
     "diagrams-as-code",
     "diagram",
