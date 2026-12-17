@@ -1,7 +1,7 @@
 # inline-diagrams
 
 [![npm version](https://img.shields.io/npm/v/inline-diagrams.svg)](https://www.npmjs.com/package/inline-diagrams)
-[![CI/CD](https://github.com/mohamedamine585/inline/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/mohamedamine585/inline/actions/workflows/ci-cd.yml)
+
 [![license](https://img.shields.io/npm/l/inline-diagrams.svg)](https://github.com/mohamedamine585/inline/blob/main/LICENSE)
 
 Declarative diagrams-as-code engine that renders UML **class** and **activity**
@@ -166,12 +166,6 @@ edges by source ID, with the most specific rule winning.
 - Node.js 20 or newer (ESM and CommonJS builds are both provided)
 - `elkjs` and `yaml` are installed as regular dependencies
 - TypeScript types ship with the package
-
-## Links
-
-- [Architecture and full format reference](https://github.com/mohamedamine585/inline/blob/main/engine/README.md)
-- [Examples](https://github.com/mohamedamine585/inline/tree/main/engine/examples)
-- [Changelog](https://github.com/mohamedamine585/inline/blob/main/CHANGELOG.md)
 
 ## License
 

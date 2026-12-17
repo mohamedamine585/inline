@@ -1,7 +1,9 @@
+
 {
   "name": "inline-diagrams",
-  "version": "1.0.0",
-"description": "Three pain points solved: UML-compliant class and activity diagrams from YAML, a diagram model fully isolated from visual style, and collision-minimizing node placement and arrow routing for clean, readable diagrams, even in complex layouts. Deterministic SVG output.",  "keywords": [
+  "version": "1.0.2",
+  "description": "Three pain points solved: UML-compliant class and activity diagrams from YAML, a diagram model fully isolated from visual style, and collision-minimizing node placement and arrow routing for clean, readable diagrams, even in complex layouts. Deterministic SVG output.",
+  "keywords": [
     "diagrams",
     "diagrams-as-code",
     "diagram",
@@ -23,15 +25,6 @@
     "url": "https://github.com/mohamedamine585"
   },
   "license": "MIT",
-  "homepage": "https://github.com/mohamedamine585/inline#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/mohamedamine585/inline.git",
-    "directory": "engine/packages/inline"
-  },
-  "bugs": {
-    "url": "https://github.com/mohamedamine585/inline/issues"
-  },
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -45,8 +38,14 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./package.json": "./package.json"
   },
