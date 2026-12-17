@@ -1,6 +1,6 @@
 {
   "name": "inline-diagrams",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "description": "Two pain points solved: UML-compliant class and activity diagrams from YAML, and a diagram model fully isolated from visual style. Deterministic SVG output.",
   "keywords": [
     "diagrams",
